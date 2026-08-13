@@ -1,19 +1,41 @@
 {
-  "name": "endo/desk — Clinical Reference",
+  "id": "./",
+  "name": "endo/desk — Evidence-Forward Clinical Reference",
   "short_name": "endo/desk",
-  "description": "Fast, offline-first clinical reference app for practicing endodontists.",
-  "start_url": ".",
-  "scope": ".",
+  "description": "Offline-first endodontic clinical reference and cited Daily Brief for practicing clinicians.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0B4F4A",
-  "theme_color": "#0B4F4A",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F172A",
+  "categories": ["medical", "education", "productivity"],
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

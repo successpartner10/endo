@@ -1,7 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="96" fill="#0B4F4A"/>
-  <rect x="40" y="40" width="432" height="432" rx="72" fill="none" stroke="#C79A3C" stroke-width="10" opacity="0.5"/>
-  <text x="256" y="220" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="150" font-weight="700" fill="#F7F5F0">endo</text>
-  <text x="256" y="350" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="120" font-style="italic" fill="#C79A3C">/desk</text>
-  <circle cx="256" cy="410" r="16" fill="#C1502E"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">endo/desk app icon</title>
+  <desc id="desc">A teal endodontic file mark and the letters e slash d on a dark navy field.</desc>
+  <rect width="512" height="512" rx="112" fill="#0F172A"/>
+  <circle cx="256" cy="256" r="176" fill="#0D9488"/>
+  <path d="M256 96c-34 45-52 94-52 145 0 78 32 139 52 175 20-36 52-97 52-175 0-51-18-100-52-145Z" fill="#F8FAFC" opacity=".96"/>
+  <path d="M256 138v236M228 194h56M220 246h72M224 298h64" fill="none" stroke="#0F172A" stroke-width="14" stroke-linecap="round" opacity=".88"/>
+  <circle cx="375" cy="137" r="42" fill="#F59E0B"/>
+  <text x="375" y="153" text-anchor="middle" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#0F172A">e/d</text>
 </svg>

@@ -1,127 +1,245 @@
-# endo/desk — Clinical Reference
+# endo/desk — Evidence-Forward Endodontic Reference
 
-A fast, **offline-first, audio-first** clinical reference app for practicing endodontists. One self-contained `index.html` (HTML + CSS + JS, no build step, no dependencies, **zero network calls**) plus a PWA manifest and service worker so it installs and works without a connection.
+A static, offline-first, audio-capable clinical reference and cited Daily Brief for practicing endodontists.
 
-**Live site:** https://successpartner10.github.io/endo/
+**Live app:** https://successpartner10.github.io/endo/
+**Repository:** https://github.com/successpartner10/endo
+**Current audited build:** 2026-08-13
+
+> **Decision-support only.** This is a reference and educational tool—not a diagnosis, prescription, or substitute for clinical judgment. Verify medication, allergy, imaging, and technique details against current guidance, the primary literature, local requirements, and the patient’s history and examination.
 
 ---
 
-## What it is
+## Evidence contract
 
-A chairside companion that puts everyday endodontic reference material — dictionary terms, symptoms, allergies & meds, techniques, tips, tools, books/media, patient-talk scripts, and marketing ideas — one tap, one spoken phrase, or one listen away. Everything runs in the browser on the device; nothing is uploaded anywhere.
+Every published clinical/reference card displays:
 
-This build is designed to be **used hands-free**: you can name a problem out loud and get the solution spoken back, or listen to research and marketing briefings while driving.
+1. **Source** — an AAE, JOE, IEJ, Cohen’s, ESE, systematic-review/RCT, FDA, or other directly applicable citation.
+2. **Uncertainty** — low, moderate, or high, with a plain-language reason.
+3. **Visual** — a standards-based illustration, diagram, or video pointer when procedural or anatomical detail benefits from one.
+4. **Last-reviewed date** — so stale content is not silently presented as current.
+
+Source-selection order:
+
+**AAE → JOE → IEJ → Cohen’s Pathways of the Pulp → ESE → systematic reviews/RCTs → FDA**
+
+For United States clearance, recall, or intended-use claims, the exact FDA record is controlling. Vendor pages are not accepted as primary clinical evidence.
+
+The canonical generation and publication rules are in [`ENDODESK-AGENT.md`](./ENDODESK-AGENT.md).
 
 ---
 
 ## Features
 
-### Core navigation (simplified)
-- **Color-coded category grid** — ten large rectangular buttons, each with a 4px accent in its category color and a live entry count. Tap one to open that list; a **← All categories** button returns home. Replaces the old cramped tab strip.
-- **Instant search** across every category at once.
-- **Adaptive shortcut bar** — chips re-sort toward the buttons *you* tap most (stored in `localStorage`, per-device only).
-- **Custom shortcuts** — tap **+ Add** to save a label that deep-links to a search term or any URL.
-- **Chairside Mode** — full-screen, glove-friendly grid of big buttons, each jumping straight to one pre-picked answer.
-- **Suggest an update** — the **+** button (bottom-right) opens a form to submit a new entry. Submissions are saved **locally on the device only**, flagged "pending review."
+### Reference and navigation
 
-### Voice & audio (the centerpiece)
-- **"Hey EndoDesk" wake phrase — ON by default.** A continuous, always-listening mic waits for the phrase and then opens voice search / the guided interview. It is **speaker-agnostic** (anyone saying the phrase triggers it) and runs fully on-device. The header glows gold while listening. The preference is persisted, so you never re-enable it each visit. (Browsers require one tap/key first before audio can start — the app restarts listening on that first interaction.)
-- **🔊 Listen on every entry.** Every card and chairside answer has a Listen button that reads the text aloud via the device's text-to-speech (works offline).
-- **🎧 Listen / Driving mode.** A hands-free audio session that reads the "learn in the car" content aloud — News/associations, AI-in-dentistry tracking, marketing tips, patient-talk scripts, and technique tips — one item after another. While it plays you can say **Next**, **Repeat**, or **Stop**, or jump to a topic (**research / marketing / news / tips / patients**). Great with earbuds.
-- **Voice routing.** Say *"Hey EndoDesk, [problem]"* → the app names the solution. Say *"chairside"* → Chairside Mode. Say *"drive" / "listen"* → Driving mode.
+- Ten-category, color-coded home grid.
+- 69 citation-enriched starter reference/resource entries across dictionary, symptoms, allergy/medication cautions, techniques, tips, tools, and media.
+- Instant cross-category search.
+- Tag filtering inside reference categories.
+- Source, uncertainty, review date, and media pointers on every published clinical card.
+- Adaptive shortcuts and Chairside ordering based on local tap counts.
+- User-defined shortcuts.
+- Recent-entry history.
+- Large-display mode, enabled by default.
+- Keyboard/foot-pedal key binding.
+- Native share with clipboard fallback.
 
-### "Name the problem → I ask, then give you the solution"
-- Tap **🧭 Guide me** on any symptom, or just say the problem out loud. The app matches it in the database and, for symptoms, asks **1–2 clarifying Yes/No questions** (by voice or by tapping big buttons), then presents the **solution**: the likely diagnosis, a recommended treatment approach, relevant **medicines** (with penicillin-allergy-aware antibiotic selection), and **allergy / safety flags** to check — all pulled from the existing data.
-- For a named treatment, medicine, or allergy (not a symptom), it jumps straight to that entry and reads it aloud.
+### Chairside and guided support
 
-### Other
-- **Foot-pedal key binding.** Tap **🦶 Pedal** and press any key (a foot pedal appears as a keypress) to start voice search hands-free.
-- **🔍 Large text — ON by default**, for chairside projection; toggle any time (persisted).
-- **Recents** — last entries you opened (search, guide, chairside), re-openable from the **🕑 Recents** button.
-- **Share** — native share sheet with clipboard-copy fallback.
-- **Offline / PWA** — `manifest.json` + `sw.js` cache the app shell so it opens with no network after first load and can be installed to a home screen / desktop.
+- Glove-friendly Chairside Mode with large targets.
+- Guided symptom questions that produce **decision-support considerations**, not a diagnosis.
+- Red-flag swelling guidance prioritizes airway/systemic assessment and escalation.
+- Medication cards require patient-specific verification.
+- No automatic antibiotic or clindamycin selection.
+- User suggestions remain local, unpublished drafts and are visibly marked for citation review.
 
----
+### Daily Brief
 
-## Honesty — what's real vs. what's not
+- Fixed order: Intro → Source Watch → Marketing → Clinical → Patient Talk → Outro.
+- Clinical section receives the greatest weight.
+- Audio-first browser text-to-speech when supported.
+- Previous, Repeat, Next, Stop, and transcript controls.
+- Transcript-only fallback when text-to-speech is unavailable.
+- Source and uncertainty shown in the transcript and on the playback screen.
+- Technique-heavy items include a visual quick-reference pointer.
+- The bundled brief is explicitly an **offline evidence-tagged starter**, not a real-time news feed.
 
-This app is deliberately honest about its capabilities:
+### Voice
 
-- ✅ **Real, working now:** instant search, local adaptive sorting, offline installability, voice search, the always-on wake phrase, pedal binding, large-display mode, recents, per-entry audio, the hands-free Driving mode, and the guided "name the problem → solution" interview. All client-side, no server.
-- ✅ **Real but local-only:** the "Suggest an update" form and the adaptive shortcuts are saved on *this device only* — not synced, not visible to anyone else.
-- ✅ **Audio is offline:** text-to-speech uses the device's own voices; no audio is streamed or stored.
-- ❌ **Not real yet (intentionally):** "real-time AI updates" and org-wide "self-learning" require a backend. The app makes **zero network calls** anywhere.
-- ⚠️ **Clinical caveat:** the database is a **starter seed set written for demonstration**, not a vetted clinical source. The guided interview is **decision-support, not a diagnosis** — verify drug, allergy, and technique details against current guidelines (AAE, Cohen's *Pathways of the Pulp*, *Journal of Endodontics*) before clinical reliance.
+- One-shot voice search where the Web Speech API is available.
+- Optional “Hey EndoDesk” continuous wake phrase, **off by default** and enabled only by the user.
+- Fatal microphone permission errors disable wake listening instead of retrying indefinitely.
+- Voice commands may work between spoken Brief items; visible playback buttons remain the reliable controls.
 
-### Privacy note on the wake phrase
-The always-listening detector runs **entirely on-device** in your browser. No audio is recorded, stored, or transmitted — the recognizer simply looks for the substring "hey endodesk" in its live transcript and, on a match, opens voice search / the interview. It is **speaker-agnostic** by design, so leave it off if you don't want continuous mic use (toggle the 🔊 button).
+Browser speech recognition can be processed by the browser/operating-system vendor and may require a network connection. Text-to-speech voice availability and offline behavior also vary by platform. The app itself does not upload or store recordings.
 
----
+### Offline/PWA
 
-## Install & run (no build)
-
-Everything is static. Any of these work:
-
-1. **GitHub Pages (live):** open https://successpartner10.github.io/endo/ — installable to home screen.
-2. **Local static server:**
-   ```bash
-   python3 -m http.server 8000
-   # then visit http://localhost:8000
-   ```
-3. **Direct file:** open `index.html` (PWA/service-worker features need a server or https, but the app itself runs).
-
-> Microphone + speech features need a Chromium-based browser (Chrome/Edge) or Safari. Text-to-speech (Listen / Driving) needs a browser with speech synthesis (Chrome, Edge, Safari). Both work offline.
-
-### Offline package
-`endodesk-offline.zip` contains `index.html`, `manifest.json`, `sw.js`, `icon.svg`, `README.md`, and `AGENT.md`. Unzip and serve (or open `index.html`) on any machine — no internet required after first load.
+- No build step, framework, external stylesheet, external script, or required content API.
+- Local PWA manifest, SVG/PNG icons, and service worker.
+- Network-first page navigation so reviewed releases update promptly.
+- Cached same-origin app shell for offline use.
+- External citation pages are never service-worker cached.
+- Direct-file mode works for the core app; installability and service-worker caching require HTTPS or a local server.
 
 ---
 
-## Files
+## Install and use
+
+### GitHub Pages
+
+Open:
+
+https://successpartner10.github.io/endo/
+
+Use the browser’s **Install app** or **Add to Home Screen** action when available.
+
+### Offline ZIP
+
+Download `endodesk-offline.zip` from the repository or a release artifact, unzip it, and either:
+
+1. open `index.html` directly for the core app; or
+2. run a local static server for the full PWA/service-worker behavior:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000/`.
+
+### Clone
+
+```bash
+git clone https://github.com/successpartner10/endo.git
+cd endo
+python3 -m http.server 8000
+```
+
+There is no production dependency installation or build command.
+
+---
+
+## Repository files
 
 | File | Purpose |
-|------|---------|
-| `index.html` | The entire app: HTML + inline `<style>` + inline `<script>`, including the `DB` dataset and all logic. |
-| `manifest.json` | PWA manifest (name, icons, theme, `start_url`). |
-| `sw.js` | Minimal service worker caching the app shell for offline use. |
-| `icon.svg` | App icon (inline SVG, no external assets). |
-| `README.md` | This file. |
-| `AGENT.md` | Handoff / architecture notes for anyone extending the app. |
-
-There is **no build tool, no bundler, no `package.json`.** Edit `index.html` directly.
-
----
-
-## Architecture (quick map)
-
-- `DB` — plain JS object, one array per category. Each item: `{name, note, …optional tags/severity/warn/type/url}`.
-- `SEARCH_INDEX` — flattened array built from `DB` + local `suggestions`; rebuilt via `buildIndex()` when data changes. Used by search and by `findEntry()` (the "name the problem" matcher).
-- `localStorage` state: `endodesk_custom_buttons`, `endodesk_suggestions`, `endodesk_usage` (tap counts), `endodesk_recents`, `endodesk_pedal_key`, `endodesk_big_display` (default **on**), `endodesk_wake` (default **on**).
-- **Navigation:** `showCategories()` renders the color-coded grid into `#main`; `switchTab(cat)` renders a list inside `#listRoot` with a back button.
-- **Guided interview:** `startSymptomInterview()` → `buildSymptomSteps()` (rule-based Yes/No questions from the symptom's note/severity) → `assembleSolution()` (treatment from related techniques + medicines with penicillin-allergy awareness + safety flags) → `renderSolution()` (spoken aloud).
-- **Audio:** `speak()`/`stopSpeak()` wrap `speechSynthesis`; `startDriving()` plays a queue (`buildDriveQueue`) of news/marketing/tips/patient content, controllable by voice (`handleDriveCommand`).
-- **Voice:** one-shot `voiceRec` for dictated queries, and a continuous `wakeRec` that routes "hey endodesk" → problem, and feeds the interview/driving command handlers while those are active.
-- Design tokens are CSS variables at the top of `<style>` (teal/bone/gold palette, serif display). Category accents use the `CAT_COLORS` map.
-
-## How to add or edit content
-
-1. Open `index.html`, find the `DB` object near the top of `<script>`.
-2. Add/edit an item in the relevant category array (keep the same shape).
-3. Commit and push (or just re-open the file). For the live site, push to `main` — GitHub Pages redeploys automatically.
+|---|---|
+| `index.html` | Complete application: markup, styling, reviewed starter data, rendering, storage, search, audio, voice, Brief, and guided flows. |
+| `manifest.json` | Installable PWA metadata. |
+| `sw.js` | Same-origin offline cache and update strategy. |
+| `icon.svg` | Scalable favicon/app icon. |
+| `icon-192.png` / `icon-512.png` | PWA icons. |
+| `apple-touch-icon.png` | iOS home-screen icon. |
+| `ENDODESK-AGENT.md` | Complete system prompt, source hierarchy, generation prompts, schemas, citation rules, publication gates, app expectations, and disclaimer. |
+| `AGENT.md` | Short compatibility pointer to the canonical agent document. |
+| `AUDIT.md` | Functional, safety, security, accessibility, PWA, and content-metadata audit record. |
+| `endodesk-offline.zip` | Portable offline package containing the app and documentation. |
+| `endodesk-offline.zip.sha256` | SHA-256 checksum for the ZIP archive. |
+| `SHA256SUMS.txt` | Checksums for the files contained in the offline package. |
+| `.nojekyll` | Serves the repository as plain static files on GitHub Pages. |
 
 ---
 
-## Roadmap (needs a backend — not yet built)
+## Data architecture
 
-1. **Database** — Postgres/Supabase mirroring `DB` categories, with a `status` column (`published` / `pending_review` / `rejected`).
-2. **API layer** — replace the static `DB` with fetch-on-load + IndexedDB cache (keep offline-first).
-3. **AI curation job** — scheduled Claude API job scanning AAE/ESE/JOE/IEJ for new guidance, drafting entries as `pending_review` (never auto-publish clinical content).
-4. **Review step** — minimal authenticated admin view to approve/edit/reject.
-5. **Real-time sync** — aggregate anonymized usage for default shortcut ordering (requires a privacy/consent decision first).
-6. **Auth** — only once there's shared/multi-user data.
+`DB` contains these arrays:
+
+- `dictionary`
+- `symptoms`
+- `allergies`
+- `techniques`
+- `tips`
+- `tools`
+- `media`
+
+At startup, every published starter entry is enriched with:
+
+```js
+{
+  source: { label, url },
+  uncertainty: { level, note },
+  media: [{ type, title, source, url, note }],
+  lastReviewed
+}
+```
+
+Static Patient Talk, Marketing, and Source Watch cards receive equivalent metadata. Technique, tip, and tool entries all have at least one visual pointer.
+
+User suggestions are a separate local-only collection. They are escaped before rendering and cannot become reviewed content automatically.
+
+### Local storage
+
+The app uses guarded JSON parsing and a memory fallback for:
+
+- `endodesk_custom_buttons`
+- `endodesk_suggestions`
+- `endodesk_usage`
+- `endodesk_recents`
+- `endodesk_pedal_key`
+- `endodesk_big_display`
+- `endodesk_wake`
+
+Corrupt or unexpected stored JSON falls back safely instead of preventing startup.
 
 ---
 
-## License & disclaimer
+## Security and privacy
 
-Reference/educational tool. Not a substitute for clinical judgment or current published guidelines. Verify all drug, allergy, and technique details independently. The guided interview is decision-support, not a diagnosis.
+- User-entered shortcut and suggestion text is length-limited and escaped before insertion into HTML.
+- User-supplied external shortcuts open with `noopener,noreferrer`.
+- External app links use `rel="noopener noreferrer"`.
+- A restrictive Content Security Policy blocks plugins and unapproved resource origins.
+- No analytics, account, remote database, advertising SDK, or required content API is present.
+- Continuous microphone listening is opt-in and off by default.
+- Browser speech services may involve third-party processing; review browser/organization privacy policy before enabling voice.
+
+---
+
+## Quality assurance
+
+The current build is checked with:
+
+- JavaScript syntax validation for `index.html` and `sw.js`.
+- HTML validation.
+- Automated DOM functional tests for navigation, cards, source/uncertainty/media surfaces, search, filters, recents, local suggestions, injection resistance, Chairside Mode, guided support, Brief controls, transcript, and no-TTS fallback.
+- Automated accessibility checks, excluding canvas-dependent automated color analysis; contrast-sensitive tokens were manually hardened.
+- PWA manifest parsing and icon-dimension checks.
+- Evidence metadata coverage checks across all DB categories.
+- Offline-package inventory and checksum validation.
+
+See [`AUDIT.md`](./AUDIT.md) for the full matrix and known limitations.
+
+---
+
+## Updating content
+
+1. Follow `ENDODESK-AGENT.md`.
+2. Verify the exact source and claim-to-source match.
+3. Add a nonempty uncertainty statement.
+4. Add a media pointer when the topic is technique/anatomy/imaging/device heavy.
+5. Keep `reviewStatus` as draft until human clinical review.
+6. Update the review date and audit record.
+7. Run the test matrix.
+8. Rebuild `endodesk-offline.zip`.
+9. Commit and push to `main`; GitHub Pages deploys from the configured Pages source.
+
+Do not place credentials or personal health information in the repository.
+
+---
+
+## Known limitations
+
+- The bundled Source Watch is not a live news feed.
+- Voice recognition support, privacy behavior, and network dependence vary by browser/platform.
+- Browser text-to-speech voices vary and are not guaranteed to be installed offline.
+- Citation links require internet access unless separately saved by the user.
+- The app is static and single-device; there is no authenticated editorial backend or multi-user sync.
+- Human clinical review remains required before newly generated content is published.
+
+---
+
+## License and clinical disclaimer
+
+No explicit open-source license is included; repository rights remain with the owner unless a license is added.
+
+**Decision-support only.** Reference and educational tool—not a diagnosis, prescription, or substitute for clinical judgment. Verify medication, allergy, imaging, and technique details against current guidance, the primary literature, local requirements, and the patient’s history and examination.
