@@ -193,6 +193,55 @@
   body.big-display .tagchip{font-size:13.5px;padding:7px 13px;}
   body.big-display .cs-btn{font-size:22px;padding:34px 14px;min-height:140px;}
   body.big-display .cs-btn .cs-icon{font-size:44px;}
+
+  /* ---- simplified, audio-first UI ---- */
+  .icon-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:16px;padding:4px 10px;border-radius:8px;cursor:pointer;flex:none;}
+  .icon-btn:hover{background:rgba(255,255,255,.26);}
+
+  .actionbar{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+  .act{flex:1 1 30%;min-width:60px;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:12px;padding:8px 4px;cursor:pointer;font-size:11px;line-height:1.1;}
+  .act .act-ico{font-size:18px;}
+  .act:hover{background:rgba(255,255,255,.26);}
+  .act.on{background:var(--gold);color:var(--teal-dark);border-color:var(--gold);}
+  .act.active{background:var(--gold);color:var(--teal-dark);border-color:var(--gold);}
+  .act-chair{background:var(--gold);color:var(--teal-dark);border-color:var(--gold);font-weight:600;}
+  .act-drive{background:var(--coral);color:#fff;border-color:var(--coral);font-weight:600;}
+  .wakestatus{font-size:11px;color:#FFE9B0;margin-top:6px;min-height:14px;}
+
+  .catgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;}
+  @media(min-width:560px){.catgrid{grid-template-columns:1fr 1fr 1fr;}}
+  .catbtn{position:relative;background:#fff;border:none;border-radius:14px;padding:18px 14px 14px;text-align:left;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.12);border-top:4px solid var(--accent);min-height:86px;display:flex;flex-direction:column;justify-content:flex-end;}
+  .catbtn:hover{transform:translateY(-2px);}
+  .catbtn:active{transform:scale(.97);}
+  .catbtn .cat-name{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink);}
+  .catbtn .cat-count{position:absolute;top:10px;right:12px;font-size:11px;font-weight:700;color:var(--accent);background:color-mix(in srgb, var(--accent) 16%, #fff);padding:2px 8px;border-radius:10px;}
+  .backbtn{background:var(--teal);color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:600;cursor:pointer;margin-bottom:12px;font-size:14px;}
+  .backbtn:hover{background:var(--teal-dark);}
+
+  .listen-btn{margin-top:10px;background:var(--teal);color:#fff;border:none;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;}
+  .listen-btn:hover{background:var(--teal-dark);}
+  .guide-btn{margin:10px 8px 0 0;background:var(--coral);color:#fff;border:none;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;}
+  .guide-btn:hover{background:#a8431f;}
+
+  .iv-q{font-size:17px;line-height:1.5;margin:10px 0 14px;}
+  .iv-answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .drive-overlay{position:fixed;inset:0;background:#06201e;z-index:210;display:none;align-items:center;justify-content:center;padding:24px;}
+  .drive-overlay.open{display:flex;}
+  .drive-card{background:#0d3a35;color:#fff;border-radius:20px;padding:28px 22px;max-width:460px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);}
+  .drive-title{font-family:var(--serif);font-size:24px;margin-bottom:14px;}
+  .drive-now{font-size:17px;line-height:1.5;min-height:90px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border-radius:14px;padding:16px;margin-bottom:14px;}
+  .drive-hint{font-size:12.5px;opacity:.7;margin-bottom:18px;}
+  .drive-stop{background:var(--coral);color:#fff;border:none;padding:14px 30px;border-radius:30px;font-size:16px;font-weight:700;cursor:pointer;}
+
+  body.big-display .cat-name{font-size:19px;}
+  body.big-display .catbtn{min-height:108px;padding:22px 16px 16px;}
+  body.big-display .act{font-size:13px;padding:10px 4px;}
+  body.big-display .act .act-ico{font-size:22px;}
+  body.big-display .listen-btn, body.big-display .guide-btn{font-size:15px;padding:10px 16px;}
+  body.big-display .iv-q{font-size:20px;}
+  body.big-display .drive-now{font-size:20px;}
+  body.big-display .drive-title{font-size:28px;}
 </style>
 </head>
 <body>
@@ -200,39 +249,29 @@
 <header class="top">
   <div class="brandrow">
     <h1 class="wordmark">endo<span>/desk</span></h1>
-    <div class="tag">Clinical Reference</div>
-    <button id="shareBtn" class="share-btn" title="Share this app">⤴ Share</button>
+    <span class="tag">Clinical Reference</span>
+    <button id="shareBtn" class="icon-btn" title="Share">⤴</button>
   </div>
 
   <div class="searchwrap">
     <span class="searchicon">🔍</span>
-    <input id="globalSearch" type="text" placeholder="Search dictionary, symptoms, meds, techniques, tools…" autocomplete="off">
+    <input id="globalSearch" type="text" placeholder="Search, or just say “Hey EndoDesk”…" autocomplete="off">
     <button id="voiceBtn" title="Voice search" aria-label="Voice search">🎙</button>
     <div class="searchresults" id="searchResults" style="display:none;"></div>
   </div>
-  <button id="chairsideToggle" class="chairside-toggle">⚡ Chairside Mode</button>
-  <div class="pedalrow">
-    <label class="pedallabel" title="Always-listening mic for the phrase 'Hey EndoDesk'. Responds to the phrase, not your specific voice. Off by default."><input type="checkbox" id="wakeToggle"> Wake phrase ("Hey EndoDesk")</label>
-    <button id="pedalSetup" class="pedallabel-btn">🦶 Pedal: <span id="pedalKeyLabel">none</span></button>
-    <button id="bigDisplayBtn" class="pedallabel-btn">🔍 Big display</button>
-    <span id="wakeStatus" class="wakestatus"></span>
+
+  <div class="actionbar" id="actionbar">
+    <button class="act on" id="wakeBtn" title="Wake phrase — always listening"><span class="act-ico">🔊</span><span class="act-label">Hey EndoDesk</span></button>
+    <button class="act" id="pedalBtn" title="Foot-pedal key"><span class="act-ico">🦶</span><span class="act-label" id="pedalKeyLabel">Pedal</span></button>
+    <button class="act active" id="bigDisplayBtn" title="Large text on"><span class="act-ico">🔍</span><span class="act-label">Large</span></button>
+    <button class="act" id="recentsBtn" title="Recent entries"><span class="act-ico">🕑</span><span class="act-label">Recents</span></button>
+    <button class="act act-chair" id="chairsideToggle" title="Chairside Mode"><span class="act-ico">⚡</span><span class="act-label">Chairside</span></button>
+    <button class="act act-drive" id="driveBtn" title="Hands-free listening (driving)"><span class="act-ico">🎧</span><span class="act-label">Listen</span></button>
   </div>
+  <div id="wakeStatus" class="wakestatus"></div>
 
   <div class="shortcutbar" id="shortcutBar"></div>
 </header>
-
-<nav class="tabs" id="tabs">
-  <button data-tab="dictionary" class="active">Dictionary</button>
-  <button data-tab="symptoms">Symptoms</button>
-  <button data-tab="allergies">Allergies &amp; Meds</button>
-  <button data-tab="techniques">Techniques</button>
-  <button data-tab="tips">Tips &amp; Tricks</button>
-  <button data-tab="tools">Tools</button>
-  <button data-tab="media">Books & Media</button>
-  <button data-tab="patients">Patient Talk</button>
-  <button data-tab="marketing">Marketing</button>
-  <button data-tab="news">News</button>
-</nav>
 
 <main id="main"></main>
 
@@ -286,6 +325,24 @@
     </div>
   </div>
 </dialog>
+
+<div class="drive-overlay" id="driveOverlay">
+  <div class="drive-card">
+    <div class="drive-title">🎧 Driving Mode — listen hands-free</div>
+    <div class="drive-now" id="driveNow">Getting started…</div>
+    <div class="drive-hint">Say <b>Next</b> · <b>Repeat</b> · <b>Stop</b> — or a topic: research, marketing, news, tips, patients</div>
+    <button class="drive-stop" id="driveStop">■ Stop</button>
+  </div>
+</div>
+
+<div class="chairside-overlay" id="solveOverlay">
+  <div class="chairside-header">
+    <div style="width:40px"></div>
+    <h2>Guided Solution</h2>
+    <button class="chairside-close" id="solveClose">✕</button>
+  </div>
+  <div id="solveBody"></div>
+</div>
 
 <div class="chairside-overlay" id="chairsideOverlay">
   <div class="chairside-header">
@@ -434,9 +491,6 @@ function renderShortcutBar(){
     };
     bar.appendChild(c);
   });
-  const rec=el(`<button class="chip">🕑 Recents</button>`);
-  rec.onclick=openRecents;
-  bar.appendChild(rec);
 
   const add=el(`<button class="chip addbtn">+ Add</button>`);
   add.onclick=()=>document.getElementById('addDialog').showModal();
@@ -464,11 +518,13 @@ function cardFor(cat,item){
   if(item.type) badges += `<span class="badge gold">${item.type}</span>`;
   (item.tags||[]).forEach(t=>badges+=`<button class="badge tagbtn" data-tag="${t}">${t}</button>`);
   const link = item.url ? `<a class="video-link" href="${item.url}" target="_blank">Open source ↗</a>` : '';
+  const actions = `<button class="listen-btn">🔊 Listen</button>` + (cat==='symptoms' ? `<button class="guide-btn" data-name="${item.name.replace(/"/g,'&quot;')}">🧭 Guide me</button>` : '');
   return `<div class="card">
     <div class="meta">${TAB_LABELS[cat]}</div>
     <h3>${item.name}</h3>
     <p>${item.note}</p>
     ${link}
+    ${actions}
     <div class="badges">${badges}</div>
   </div>`;
 }
@@ -476,7 +532,7 @@ function cardFor(cat,item){
 let activeTagFilter = null;
 
 function renderTab(cat){
-  const main=document.getElementById('main');
+  const main=document.getElementById('listRoot')||document.getElementById('main');
   if(['dictionary','symptoms','allergies','techniques','tips','tools','media'].includes(cat)){
     if(activeTagFilter && activeTagFilter.cat!==cat) activeTagFilter=null;
     const allItems = DB[cat];
@@ -527,14 +583,15 @@ function renderTab(cat){
 }
 
 function switchTab(cat){
-  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===cat));
+  currentCat = cat;
   hideSearchResults();
+  const main=document.getElementById('main');
+  main.innerHTML = `<button class="backbtn" id="backToCats">← All categories</button><div id="listRoot"></div>`;
+  document.getElementById('backToCats').onclick=showCategories;
   renderTab(cat);
 }
 
-document.getElementById('tabs').addEventListener('click', e=>{
-  if(e.target.tagName==='BUTTON') switchTab(e.target.dataset.tab);
-});
+/* category navigation is handled by the category grid (showCategories) */
 
 /* =========================================================
    SEARCH — flattened index across every category
@@ -580,6 +637,21 @@ document.getElementById('searchResults').addEventListener('click', e=>{
 document.addEventListener('click', e=>{
   if(!e.target.closest('.searchwrap')) hideSearchResults();
 });
+// audio (🔊 Listen) + guided interview (🧭 Guide me) via card buttons
+document.addEventListener('click', e=>{
+  const lb=e.target.closest('.listen-btn');
+  if(lb){
+    const card=lb.closest('.card');
+    if(card){ const h=card.querySelector('h3'); const p=card.querySelector('p'); speak((h?h.textContent+'. ':'')+(p?p.textContent:'')); }
+    return;
+  }
+  const gb=e.target.closest('.guide-btn');
+  if(gb){
+    const item=DB.symptoms.find(x=>x.name===gb.dataset.name);
+    if(item) startSymptomInterview(item);
+    return;
+  }
+});
 
 /* =========================================================
    CUSTOM SHORTCUT DIALOG
@@ -612,7 +684,7 @@ document.getElementById('sgSave').onclick=()=>{
   document.getElementById('sgTitle').value='';
   document.getElementById('sgBody').value='';
   suggestDialog.close();
-  renderTab(document.querySelector('nav.tabs button.active').dataset.tab);
+  renderTab(currentCat || 'dictionary');
 };
 
 /* =========================================================
@@ -624,7 +696,7 @@ function renderPatients(main){
     <div class="section-sub">Language that reduces anxiety and builds trust before, during, and after treatment.</div>
     <div class="grid2" id="pt"></div>`;
   const pt=document.getElementById('pt');
-  const scripts=[
+  const scripts = PATIENT_SCRIPTS = [
     {h:"Reframing 'root canal' fear", b:"Say: “Root canal treatment relieves the pain you're feeling — most patients tell us the appointment itself is no worse than getting a filling.” Naming the fear first, then correcting it, lands better than avoiding the phrase."},
     {h:"Explaining diagnosis in plain terms", b:"Avoid 'irreversible pulpitis' unprompted. Try: “The nerve inside this tooth is inflamed and can't heal on its own — treating it now prevents an infection and saves the tooth.”"},
     {h:"Presenting cost/value", b:"Frame against the alternative: “Compared to extraction plus an implant or bridge, root canal treatment is usually faster, less invasive, and keeps your natural tooth.”"},
@@ -643,7 +715,7 @@ function renderMarketing(main){
     <div class="section-sub">Ideas specific to specialist referral-based endodontic practices.</div>
     <div class="grid2" id="mk"></div>`;
   const mk=document.getElementById('mk');
-  const ideas=[
+  const ideas = MARKETING_IDEAS = [
     {h:"Referring-dentist report turnaround", b:"Send a same-day digital report (radiograph + 1-line summary + prognosis) to the referring GP after every visit — the single highest-leverage habit for repeat referrals."},
     {h:"Microsite case galleries", b:"Publish anonymized before/after radiograph case studies (with consent) on your site — GPs vet specialists partly by visible technical quality."},
     {h:"Lunch-and-learn CE for local GP offices", b:"Short, practical CE talks ('when to refer a cracked tooth') at nearby general practices build the personal relationships that drive referral volume more than ads do."},
@@ -667,7 +739,7 @@ function renderNews(main){
       <p><strong>Needs a backend to be real, not just claimed:</strong> "real-time AI updates" and org-wide "self-learning" require a server: a scheduled job where an LLM (via the Claude API) scans association journals/guideline pages, drafts candidate entries, and pushes them to a shared database (e.g. Supabase/Postgres) behind a human review step — clinical content should never auto-publish unreviewed. The <strong>Suggest Update</strong> button (bottom-right +) is the manual seed of that pipeline today.</p>
     </div>`;
   const nw=document.getElementById('nw');
-  const items=[
+  const items = NEWS_ITEMS = [
     {h:"American Association of Endodontists (AAE)", b:"Clinical guidelines, position statements, CE, and the Journal of Endodontics abstract feed — the primary US specialty association.", url:"https://www.aae.org"},
     {h:"European Society of Endodontology (ESE)", b:"European clinical guidelines (e.g. quality guidelines for root canal treatment) and congress proceedings.", url:"https://www.termedia.pl"},
     {h:"Journal of Endodontics (JOE)", b:"Leading peer-reviewed research journal — track table-of-contents alerts for new technique and materials studies.", url:"https://www.jendodon.com"},
@@ -679,16 +751,276 @@ function renderNews(main){
 }
 
 /* =========================================================
-   VOICE SEARCH — one tap, speak, done. No typing.
-   Also: "Hey EndoDesk" wake-phrase listener (optional toggle,
-   OFF by default), foot-pedal key binding, big-display mode,
-   and recents tracking. All client-side, no network calls.
+   AUDIO (text-to-speech, offline) + CATEGORY GRID +
+   "NAME THE PROBLEM → SOLUTION" GUIDED INTERVIEW +
+   HANDS-FREE "LISTEN / DRIVING" MODE + ALWAYS-ON WAKE PHRASE.
+   All client-side, no network calls.
    ========================================================= */
+let PATIENT_SCRIPTS=[], MARKETING_IDEAS=[], NEWS_ITEMS=[];
+let micPaused=false;
+let driving=false, driveQueue=[], driveIndex=0;
+let currentCat=null;
+const CAT_ORDER = ['dictionary','symptoms','allergies','techniques','tips','tools','media','patients','marketing','news'];
+const CAT_COLORS = {
+  dictionary:'#0B4F4A', symptoms:'#C1502E', allergies:'#C79A3C', techniques:'#3E8E7E',
+  tips:'#4F7CB0', tools:'#7C5FB0', media:'#B0568F', patients:'#C77B3C', marketing:'#3E9B6B', news:'#5B7FB0'
+};
+const STATIC_COUNTS = { patients:8, marketing:8, news:6 };
+
+/* ---------- text-to-speech ---------- */
+function ttsOK(){ return ('speechSynthesis' in window); }
+function speak(text, onend){
+  if(!ttsOK()){ if(onend) onend(); return; }
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.rate=1.0; u.pitch=1.0; u.lang='en-US';
+    u.onend=()=>{ micPaused=false; if(onend) onend(); if(wakeEnabled) ensureWake(); };
+    u.onerror=()=>{ micPaused=false; if(onend) onend(); if(wakeEnabled) ensureWake(); };
+    window.speechSynthesis.speak(u);
+  }catch(e){ micPaused=false; if(onend) onend(); }
+}
+function stopSpeak(){ if(ttsOK()){ try{window.speechSynthesis.cancel();}catch(e){} } }
+
+/* ---------- simplified, color-coded category navigation ---------- */
+function showCategories(){
+  currentCat = null;
+  const main=document.getElementById('main');
+  main.innerHTML = `<div class="section-title">endo/desk</div>
+    <div class="section-sub">Tap a category, say “Hey EndoDesk”, or tap 🎧 to listen hands-free.</div>
+    <div class="catgrid" id="catGrid"></div>`;
+  const grid=document.getElementById('catGrid');
+  CAT_ORDER.forEach(cat=>{
+    const count = DB[cat] ? DB[cat].length : (STATIC_COUNTS[cat]||'');
+    const b=el(`<button class="catbtn" data-cat="${cat}" style="--accent:${CAT_COLORS[cat]}">
+      <span class="cat-count">${count}</span>
+      <span class="cat-name">${TAB_LABELS[cat]}</span></button>`);
+    b.onclick=()=>switchTab(cat);
+    grid.appendChild(b);
+  });
+}
+
+/* ---------- "name the problem → solution" ---------- */
+function findEntry(query){
+  const q=query.toLowerCase().trim();
+  if(!q) return null;
+  let best=null, bestScore=0;
+  SEARCH_INDEX.forEach(r=>{
+    const name=r.name.toLowerCase();
+    let s=0;
+    if(name===q) s=100;
+    else if(name.includes(q)||q.includes(name)) s=60;
+    else if(r.note.toLowerCase().includes(q)) s=30;
+    (r.item.tags||[]).forEach(t=>{ if(q.includes(t)) s=Math.max(s,45); });
+    if(s>bestScore){ bestScore=s; best=r; }
+  });
+  return bestScore>0?best:null;
+}
+
+let interview=null; // {steps, idx, symptom, answers, onDone}
+
+function buildSymptomSteps(item){
+  const steps=[];
+  const note=item.note.toLowerCase();
+  if(/spontaneous|throbbing|constant|lingering|thermal|pain|sensitivity/.test(note) || item.severity){
+    steps.push({
+      q:"Is the pain spontaneous — on its own — or only when the tooth is stimulated by hot, cold, or biting?",
+      answers:[
+        {label:"Spontaneous / constant", keys:["spontaneous","throbbing","on its own","constant","always","yes"], go:"spontaneous"},
+        {label:"Only when stimulated", keys:["stimul","cold","hot","bite","only","trigger","no"], go:"stimulus"}
+      ]
+    });
+  }
+  if(/swelling|fever|emergency|spread|airway|lymph|bruis/.test(note)){
+    steps.push({
+      q:"Do you also have facial swelling, fever, or trouble opening or swallowing?",
+      answers:[
+        {label:"Yes — possible spreading infection", keys:["yes","swelling","fever","trouble","swallow","open","spread"], go:"emergency"},
+        {label:"No — localized to the tooth", keys:["no","just","only","local"], go:"local"}
+      ]
+    });
+  }
+  if(steps.length===0){
+    steps.push({
+      q:"Is this a new, worsening, or a long-standing issue?",
+      answers:[
+        {label:"New / worsening", keys:["new","worsening","getting","acute","yes"], go:"acute"},
+        {label:"Long-standing", keys:["long","chronic","old","stable","no"], go:"chronic"}
+      ]
+    });
+  }
+  return steps;
+}
+
+function assembleSolution(symptomItem, outcomes){
+  const emergency = outcomes.includes('emergency');
+  const tags = symptomItem.tags||[];
+  const related = (DB.techniques||[]).filter(t=>(t.tags||[]).some(tg=>tags.includes(tg))).slice(0,2);
+  let treatment;
+  if(emergency){
+    treatment = "This may be a spreading infection — urgently evaluate for airway compromise (Ludwig’s angina red flags: floor-of-mouth swelling, trismus, dysphagia) and consider prompt referral. Start or continue root canal therapy / drainage once stable.";
+  } else if(related.length){
+    treatment = "Consider: " + related.map(r=>r.name).join('; ') + ". Confirm the diagnosis, then proceed with the appropriate endodontic treatment (often non-surgical root canal therapy).";
+  } else {
+    treatment = "Confirm the diagnosis, then proceed with the appropriate endodontic treatment (often non-surgical root canal therapy). Consider vital pulp therapy where criteria are met.";
+  }
+  const meds=[];
+  const ibu = DB.allergies.find(x=>/Ibuprofen \+ Acetaminophen/.test(x.name));
+  if(ibu) meds.push(ibu);
+  const penAllergy = DB.allergies.find(x=>/Penicillin\/Amoxicillin allergy/.test(x.name));
+  if(emergency || /infection|abscess|swelling/.test(symptomItem.name.toLowerCase())){
+    if(penAllergy){ const c=DB.allergies.find(x=>/Clindamycin/.test(x.name)); if(c) meds.push(c); }
+    else { const a=DB.allergies.find(x=>/Amoxicillin — standard/.test(x.name)); if(a) meds.push(a); }
+  }
+  const cautions = DB.allergies.filter(x=>x.warn).map(x=>x.name);
+  return { problem:symptomItem.name, dx:symptomItem.note, treatment, meds, cautions, emergency };
+}
+
+function renderSolution(sol){
+  const medsHtml = sol.meds.length
+    ? sol.meds.map(m=>`<div class="card"><div class="meta">Medicine</div><h3>${m.name}</h3><p>${m.note}</p><button class="listen-btn">🔊 Listen</button></div>`).join('')
+    : '<div class="empty">No specific medicine matched — verify dosing against current guidelines.</div>';
+  const cautionsHtml = sol.cautions.length
+    ? `<div class="card" style="border-color:var(--coral)"><div class="meta">Safety flags to check</div>${sol.cautions.map(c=>`<p>⚠️ ${c}</p>`).join('')}</div>`
+    : '';
+  const body=document.getElementById('solveBody');
+  body.innerHTML = `
+    <div class="cs-result">
+      <h3>Problem: ${sol.problem}</h3>
+      <p>${sol.dx}</p>
+      <h3 style="margin-top:14px">Recommended approach</h3>
+      <p>${sol.treatment}</p>
+      <h3 style="margin-top:14px">Medicines</h3>
+    </div>
+    ${medsHtml}
+    ${cautionsHtml}
+    <button class="cs-back" id="solveDone">← Done</button>`;
+  document.getElementById('solveDone').onclick=()=>document.getElementById('solveOverlay').classList.remove('open');
+  const say = `Problem: ${sol.problem}. ${sol.treatment}` + (sol.meds.length? ` Medicines: ${sol.meds.map(m=>m.name).join(', ')}.`:'') + (sol.cautions.length? ` Safety flags: ${sol.cautions.join(', ')}.`:'');
+  speak(say);
+}
+
+function startSymptomInterview(item){
+  const steps=buildSymptomSteps(item);
+  interview = { steps, idx:0, symptom:item, answers:[], onDone:(ans)=>{
+    const sol=assembleSolution(item, ans);
+    document.getElementById('solveOverlay').classList.add('open');
+    renderSolution(sol);
+    interview=null;
+  }};
+  document.getElementById('solveOverlay').classList.add('open');
+  showInterviewStep();
+}
+
+function showInterviewStep(){
+  if(!interview) return;
+  if(interview.idx>=interview.steps.length){ interview.onDone(interview.answers); return; }
+  const step=interview.steps[interview.idx];
+  const ov=document.getElementById('solveBody');
+  ov.innerHTML = `<div class="cs-result"><h3>${interview.symptom.name}</h3><p class="iv-q">${step.q}</p><div class="iv-answers" id="ivAnswers"></div></div>`;
+  const wrap=document.getElementById('ivAnswers');
+  step.answers.forEach((a,i)=>{
+    const b=el(`<button class="cs-btn" data-go="${a.go}"><span class="cs-icon">${i+1}</span>${a.label}</button>`);
+    b.onclick=()=>pickInterview(a.go, a.label);
+    wrap.appendChild(b);
+  });
+  micPaused=true; try{ if(wakeRec) wakeRec.stop(); }catch(_){}
+  speak(step.q);
+}
+
+function pickInterview(go){
+  if(!interview) return;
+  interview.answers.push(go);
+  interview.idx++;
+  showInterviewStep();
+}
+
+function handleInterviewVoice(text){
+  if(!interview) return;
+  const step=interview.steps[interview.idx]; if(!step) return;
+  const t=text.toLowerCase();
+  if(/(^|\s)(yes|yeah|yep|spontaneous|constant|swelling|fever|trouble|spread|new|acute|worsening)/.test(t)){ pickInterview(step.answers[0].go); return; }
+  if(/(^|\s)(no|just|only|local|stimul|cold|hot|bite|chronic|old|long|stable)/.test(t)){ pickInterview(step.answers[step.answers.length-1].go); return; }
+  for(const a of step.answers){ if(a.keys.some(k=>t.includes(k))){ pickInterview(a.go); return; } }
+  pickInterview(step.answers[0].go);
+}
+
+function handleNamedProblem(text){
+  const entry=findEntry(text);
+  if(!entry){
+    document.getElementById('globalSearch').value=text;
+    runSearch(text);
+    speak("I couldn't find an exact match for "+text+". Showing search results on screen.");
+    return;
+  }
+  if(entry.cat==='symptoms'){
+    startSymptomInterview(entry.item);
+  } else {
+    recordRecent(entry.cat, entry.name);
+    switchTab(entry.cat);
+    setTimeout(()=>{
+      const h=[...document.querySelectorAll('#listArea h3')].find(x=>x.textContent===entry.name);
+      if(h) h.scrollIntoView({behavior:'smooth', block:'center'});
+    },80);
+    speak(entry.name+'. '+entry.note);
+  }
+}
+
+/* ---------- hands-free "Listen / Driving" audio mode ---------- */
+function buildDriveQueue(cat){
+  let items=[];
+  const cats = cat ? [cat] : ['news','marketing','tips','patients'];
+  cats.forEach(c=>{
+    if(DB[c]) DB[c].forEach(it=>items.push({title:TAB_LABELS[c], text:it.name+'. '+it.note}));
+    else if(c==='patients') PATIENT_SCRIPTS.forEach(s=>items.push({title:'Patient talk', text:s.h+'. '+s.b}));
+    else if(c==='marketing') MARKETING_IDEAS.forEach(s=>items.push({title:'Marketing', text:s.h+'. '+s.b}));
+    else if(c==='news') NEWS_ITEMS.forEach(s=>items.push({title:'News', text:s.h+'. '+s.b}));
+    else if(c==='tips') (DB.tips||[]).forEach(it=>items.push({title:'Tips', text:it.name+'. '+it.note}));
+  });
+  return items;
+}
+function startDriving(cat){
+  if(!ttsOK()){ alert('Audio playback needs a browser with speech synthesis (Chrome, Edge, or Safari).'); return; }
+  driving=true;
+  driveQueue=buildDriveQueue(cat);
+  driveIndex=0;
+  document.getElementById('driveOverlay').classList.add('open');
+  document.body.classList.add('wake-on');
+  playDriveItem();
+}
+function playDriveItem(){
+  if(!driving) return;
+  if(driveIndex>=driveQueue.length){ stopDriving(true); return; }
+  const it=driveQueue[driveIndex];
+  const now=document.getElementById('driveNow');
+  if(now) now.textContent=(driveIndex+1)+' of '+driveQueue.length+' · '+it.title;
+  micPaused=true; try{ if(wakeRec) wakeRec.stop(); }catch(_){}
+  speak(it.text, ()=>{ if(driving) setTimeout(playDriveItem, 700); });
+}
+function stopDriving(done){
+  driving=false; stopSpeak();
+  document.getElementById('driveOverlay').classList.remove('open');
+  document.body.classList.toggle('wake-on', wakeEnabled);
+  if(done){ const now=document.getElementById('driveNow'); if(now) now.textContent='Done — tap 🎧 to listen again.'; }
+}
+function handleDriveCommand(text){
+  if(/stop|exit|end|quit|finish/.test(text)){ stopDriving(false); return; }
+  if(/repeat|again/.test(text)){ playDriveItem(); return; }
+  if(/next|skip/.test(text)){ driveIndex++; playDriveItem(); return; }
+  if(/research|news|journal/.test(text)){ driveQueue=buildDriveQueue('news'); driveIndex=0; playDriveItem(); return; }
+  if(/market/.test(text)){ driveQueue=buildDriveQueue('marketing'); driveIndex=0; playDriveItem(); return; }
+  if(/patient/.test(text)){ driveQueue=buildDriveQueue('patients'); driveIndex=0; playDriveItem(); return; }
+  if(/tip/.test(text)){ driveQueue=buildDriveQueue('tips'); driveIndex=0; playDriveItem(); return; }
+  driveIndex++; playDriveItem();
+}
+
+/* ---------- voice: always-on wake phrase + routing ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const voiceBtn = document.getElementById('voiceBtn');
 let voiceRec = null;
 let wakeRec = null;
-let wakeEnabled = false;
+const _we = localStorage.getItem('endodesk_wake');
+let wakeEnabled = _we===null ? true : (_we==='1');
 let wakeRunning = false;
 let wakeSuspended = false;
 
@@ -708,26 +1040,30 @@ function beep(){
     setTimeout(()=>{ try{ctx.close();}catch(e){} }, 350);
   }catch(e){}
 }
-
 function startVoiceSearch(){
   if(!SR || !voiceRec) return;
   try{ voiceRec.start(); }catch(e){}
 }
-
 function ensureWake(){
-  if(!SR || !wakeEnabled || wakeRunning || wakeSuspended) return;
+  if(!SR || !wakeEnabled || wakeRunning || wakeSuspended || micPaused) return;
   try{ wakeRec.start(); }catch(e){}
+}
+function setWakeUI(){
+  const wb=document.getElementById('wakeBtn'); if(wb) wb.classList.toggle('on', wakeEnabled);
+  document.body.classList.toggle('wake-on', wakeEnabled || driving);
+  const ws=document.getElementById('wakeStatus');
+  if(ws) ws.textContent = wakeEnabled ? '● Listening — say “Hey EndoDesk”' : '';
 }
 
 (function setupVoice(){
   if(!SR){
     if(voiceBtn) voiceBtn.style.display='none';
-    const wt=document.getElementById('wakeToggle'); if(wt) wt.style.display='none';
+    const wb=document.getElementById('wakeBtn'); if(wb) wb.style.display='none';
     const ws=document.getElementById('wakeStatus'); if(ws) ws.textContent='';
-    return;
+    return; // TTS / Driving mode still work without a mic
   }
 
-  // --- one-shot voice search ---
+  // one-shot voice search
   voiceRec = new SR();
   voiceRec.lang='en-US'; voiceRec.interimResults=false; voiceRec.maxAlternatives=1;
   voiceRec.onstart=()=>{ if(voiceBtn) voiceBtn.classList.add('listening'); };
@@ -738,37 +1074,49 @@ function ensureWake(){
   voiceRec.onresult=(e)=>{
     const said=e.results[0][0].transcript;
     document.getElementById('globalSearch').value=said;
-    runSearch(said);
+    const low=said.toLowerCase();
+    if(low.includes('chairside')){ openChairside(); return; }
+    if(low.includes('drive')||low.includes('driving')||low.includes('listen')||low.includes('play')||low.includes('car')){ startDriving(); return; }
+    handleNamedProblem(said);
   };
   if(voiceBtn) voiceBtn.onclick=startVoiceSearch;
 
-  // --- continuous wake-phrase listener ---
+  // continuous, always-on wake-phrase + command listener
   wakeRec = new SR();
   wakeRec.lang='en-US'; wakeRec.continuous=true; wakeRec.interimResults=true; wakeRec.maxAlternatives=1;
   wakeRec.onstart=()=>{ wakeRunning=true; };
-  wakeRec.onend=()=>{ wakeRunning=false; if(wakeEnabled && !wakeSuspended) ensureWake(); };
-  wakeRec.onerror=()=>{ /* transient; onend restarts if still enabled */ };
+  wakeRec.onend=()=>{ wakeRunning=false; if(wakeEnabled && !wakeSuspended && !micPaused) ensureWake(); };
+  wakeRec.onerror=()=>{};
   wakeRec.onresult=(e)=>{
     let text='';
     for(let i=e.resultIndex; i<e.results.length; i++){ text += e.results[i][0].transcript + ' '; }
-    if(text.toLowerCase().includes('hey endodesk')){
-      wakeSuspended=true;             // pause auto-restart while voice search runs
-      try{ wakeRec.stop(); }catch(e2){}
+    text=text.toLowerCase();
+    if(interview){ handleInterviewVoice(text); return; }
+    if(driving){ handleDriveCommand(text); return; }
+    if(text.includes('hey endodesk')){
+      const after = text.replace('hey endodesk','').trim();
       beep();
+      if(after.length>2){ handleNamedProblem(after); return; }
+      wakeSuspended=true; try{ wakeRec.stop(); }catch(_){}
       setTimeout(()=>{ startVoiceSearch(); }, 350);
     }
   };
 
-  const wt=document.getElementById('wakeToggle');
-  if(wt){
-    wt.addEventListener('change', ()=>{
-      wakeEnabled = wt.checked;
-      document.body.classList.toggle('wake-on', wakeEnabled);
-      const ws=document.getElementById('wakeStatus');
-      if(ws) ws.textContent = wakeEnabled ? '● Listening for “Hey EndoDesk”' : '';
-      if(wakeEnabled) ensureWake();
-    });
+  const wb=document.getElementById('wakeBtn');
+  if(wb){
+    wb.onclick=()=>{
+      wakeEnabled=!wakeEnabled;
+      localStorage.setItem('endodesk_wake', wakeEnabled?'1':'0');
+      setWakeUI();
+      if(wakeEnabled) ensureWake(); else { try{ wakeRec.stop(); }catch(_){} }
+    };
   }
+  setWakeUI();
+  if(wakeEnabled) ensureWake();
+  // browsers require a user gesture before audio starts — restart on first interaction
+  const kick=()=>{ if(wakeEnabled) ensureWake(); };
+  document.addEventListener('pointerdown', kick, {once:true});
+  document.addEventListener('keydown', kick, {once:true});
 })();
 
 /* =========================================================
@@ -777,10 +1125,10 @@ function ensureWake(){
    ========================================================= */
 let pedalKey = localStorage.getItem('endodesk_pedal_key') || '';
 let pedalArming = false;
-const pedalSetupBtn = document.getElementById('pedalSetup');
+const pedalSetupBtn = document.getElementById('pedalBtn');
 function updatePedalLabel(){
   const el=document.getElementById('pedalKeyLabel');
-  if(el) el.textContent = pedalKey ? ('“'+pedalKey+'”') : 'none (tap to set)';
+  if(el) el.textContent = pedalKey ? ('“'+pedalKey+'”') : 'Pedal';
 }
 if(pedalSetupBtn){
   pedalSetupBtn.onclick=()=>{
@@ -799,7 +1147,7 @@ document.addEventListener('keydown',(e)=>{
     pedalArming=false;
     if(pedalSetupBtn){
       pedalSetupBtn.classList.remove('armed');
-      pedalSetupBtn.innerHTML='🦶 Pedal: <span id="pedalKeyLabel"></span>';
+      pedalSetupBtn.innerHTML='<span class="act-ico">🦶</span><span class="act-label" id="pedalKeyLabel">Pedal</span>';
     }
     updatePedalLabel();
     return;
@@ -819,7 +1167,8 @@ updatePedalLabel();
 /* =========================================================
    BIG-DISPLAY MODE — larger type/spacing for chairside projection.
    ========================================================= */
-let bigDisplay = localStorage.getItem('endodesk_big_display')==='1';
+const _bd = localStorage.getItem('endodesk_big_display');
+let bigDisplay = _bd===null ? true : (_bd==='1');
 const bigDisplayBtn = document.getElementById('bigDisplayBtn');
 function applyBigDisplay(){
   document.body.classList.toggle('big-display', bigDisplay);
@@ -924,6 +1273,7 @@ function showChairsideAnswer(it){
     <div class="cs-result">
       <h3>${entry.name}</h3>
       <p>${entry.note}</p>
+      <button class="listen-btn">🔊 Listen</button>
       <button class="cs-back" id="csBack">← Back to grid</button>
     </div>`;
   document.getElementById('csBack').onclick=openChairside;
@@ -960,7 +1310,7 @@ document.getElementById('shareBtn').onclick=async ()=>{
   try{
     await navigator.clipboard.writeText(url);
     const btn=document.getElementById('shareBtn');
-    const old=btn.textContent; btn.textContent='Link copied ✓';
+    const old=btn.textContent; btn.textContent='✓';
     setTimeout(()=>btn.textContent=old, 1600);
   }catch(e){ alert("Copy this page's URL to share it."); }
 };
@@ -969,7 +1319,12 @@ document.getElementById('shareBtn').onclick=async ()=>{
    INIT + PWA
    ========================================================= */
 renderShortcutBar();
-switchTab('dictionary');
+showCategories();
+
+const recentsBtn=document.getElementById('recentsBtn'); if(recentsBtn) recentsBtn.onclick=openRecents;
+const driveBtn=document.getElementById('driveBtn'); if(driveBtn) driveBtn.onclick=()=>startDriving();
+const driveStop=document.getElementById('driveStop'); if(driveStop) driveStop.onclick=()=>stopDriving(false);
+const solveClose=document.getElementById('solveClose'); if(solveClose) solveClose.onclick=()=>document.getElementById('solveOverlay').classList.remove('open');
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
