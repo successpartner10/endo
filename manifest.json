@@ -1,0 +1,19 @@
+{
+  "name": "endo/desk — Clinical Reference",
+  "short_name": "endo/desk",
+  "description": "Fast, offline-first clinical reference app for practicing endodontists.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B4F4A",
+  "theme_color": "#0B4F4A",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

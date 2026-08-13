@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>endo/desk — Clinical Reference</title>
+<meta name="theme-color" content="#0B4F4A">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root{
+    --teal:#0B4F4A;
+    --teal-dark:#083935;
+    --bone:#F7F5F0;
+    --ink:#1B2430;
+    --sage:#A8C0B8;
+    --coral:#C1502E;
+    --gold:#C79A3C;
+    --line:#DDD8CC;
+    --card:#FFFFFF;
+    --serif: 'Source Serif 4', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--sans);background:var(--bone);color:var(--ink);}
+  a{color:var(--teal);}
+
+  header.top{
+    position:sticky;top:0;z-index:50;
+    background:var(--teal);color:#fff;
+    padding:10px 14px 12px;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+  }
+  .brandrow{display:flex;align-items:center;gap:10px;}
+  .wordmark{font-family:var(--serif);font-size:21px;margin:0;letter-spacing:-.01em;font-weight:700;color:#fff;}
+  .wordmark span{font-weight:400;opacity:.7;}
+  .brandrow .tag{font-size:11px;opacity:.6;margin-left:auto;text-transform:uppercase;letter-spacing:.12em;}
+  .share-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;
+    font-size:11.5px;padding:6px 10px;border-radius:8px;cursor:pointer;flex:none;}
+  .share-btn:hover{background:rgba(255,255,255,.26);}
+
+  .searchwrap{margin-top:10px;position:relative;}
+  #globalSearch{
+    width:100%;padding:11px 14px 11px 38px;border-radius:10px;border:none;
+    font-size:15px;background:#fff;color:var(--ink);outline:2px solid transparent;
+  }
+  #globalSearch:focus{outline:2px solid var(--gold);}
+  #globalSearch{padding-right:42px;}
+  .searchicon{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5;font-size:15px;}
+  #voiceBtn{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    background:none;border:none;font-size:19px;cursor:pointer;padding:6px;border-radius:8px;
+  }
+  #voiceBtn.listening{background:var(--coral);animation:pulse 1s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(193,80,46,.6);}100%{box-shadow:0 0 0 10px rgba(193,80,46,0);}}
+
+  .chairside-toggle{
+    margin-top:9px;width:100%;background:var(--gold);color:var(--teal-dark);border:none;
+    padding:10px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;letter-spacing:.02em;
+  }
+
+  .chairside-overlay{
+    position:fixed;inset:0;background:var(--teal-dark);z-index:200;overflow-y:auto;
+    display:none;
+  }
+  .chairside-overlay.open{display:block;}
+  .chairside-header{display:flex;align-items:center;padding:14px;color:#fff;position:sticky;top:0;background:var(--teal-dark);z-index:2;}
+  .chairside-header h2{font-family:var(--serif);margin:0;font-size:19px;flex:1;text-align:center;}
+  .chairside-close{background:none;border:none;color:#fff;font-size:26px;cursor:pointer;padding:4px 10px;}
+  .chairside-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;max-width:700px;margin:0 auto;}
+  .cs-btn{
+    background:#fff;border:none;border-radius:16px;padding:22px 10px;text-align:center;
+    font-family:var(--serif);font-size:16px;color:var(--teal-dark);font-weight:700;cursor:pointer;
+    box-shadow:0 3px 10px rgba(0,0,0,.2);min-height:96px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:6px;
+  }
+  .cs-btn .cs-icon{font-size:30px;}
+  .cs-btn:active{transform:scale(.96);}
+  .cs-result{
+    margin:0 14px 24px;background:#fff;border-radius:14px;padding:18px;max-width:700px;
+    margin-left:auto;margin-right:auto;
+  }
+  .cs-result h3{font-family:var(--serif);color:var(--teal-dark);margin-top:0;font-size:20px;}
+  .cs-result p{font-size:16px;line-height:1.6;}
+  .cs-back{background:var(--sage);border:none;padding:10px 18px;border-radius:20px;font-weight:700;cursor:pointer;margin-top:6px;}
+
+  .shortcutbar{
+    display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px;
+    scrollbar-width:thin;
+  }
+  .shortcutbar::-webkit-scrollbar{height:5px;}
+  .shortcutbar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:4px;}
+  .chip{
+    flex:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
+    color:#fff;padding:7px 12px;border-radius:20px;font-size:12.5px;white-space:nowrap;cursor:pointer;
+    transition:background .15s;
+  }
+  .chip:hover{background:rgba(255,255,255,.26);}
+  .chip.primary{background:var(--gold);border-color:var(--gold);color:var(--teal-dark);font-weight:600;}
+  .chip.addbtn{background:transparent;border:1px dashed rgba(255,255,255,.5);}
+
+  nav.tabs{
+    display:flex;gap:2px;overflow-x:auto;background:var(--teal-dark);
+    padding:0 8px;
+  }
+  nav.tabs button{
+    flex:none;background:none;border:none;color:rgba(255,255,255,.65);
+    padding:11px 13px;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;font-family:var(--sans);
+  }
+  nav.tabs button.active{color:#fff;border-bottom-color:var(--gold);font-weight:600;}
+
+  main{max-width:900px;margin:0 auto;padding:16px 14px 90px;}
+
+  .section-title{
+    font-family:var(--serif);font-size:22px;margin:4px 0 4px;color:var(--teal-dark);
+  }
+  .section-sub{font-size:13px;color:#6b6558;margin-bottom:14px;}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;margin-bottom:10px;
+  }
+  .card h3{margin:0 0 4px;font-size:15.5px;font-family:var(--serif);color:var(--ink);}
+  .card .meta{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);font-weight:600;margin-bottom:6px;}
+  .card p{margin:4px 0;font-size:13.8px;line-height:1.5;color:#33302a;}
+  .card .badges{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;}
+  .badge{font-size:10.5px;padding:2px 8px;border-radius:12px;background:var(--sage);color:var(--teal-dark);cursor:pointer;border:none;font-family:var(--sans);}
+  .badge:hover{background:var(--teal);color:#fff;}
+  .badge.warn{background:var(--coral);color:#fff;cursor:default;}
+  .badge.gold{background:var(--gold);color:var(--teal-dark);cursor:default;}
+
+  .tagbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+  .tagbar .tagchip{font-size:11.5px;padding:5px 11px;border-radius:14px;border:1px solid var(--line);background:#fff;color:#665;cursor:pointer;}
+  .tagbar .tagchip.active{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .tagbar .tagchip.clear{color:var(--coral);border-color:var(--coral);}
+
+  .grid2{display:grid;grid-template-columns:1fr;gap:10px;}
+  @media(min-width:640px){.grid2{grid-template-columns:1fr 1fr;}}
+
+  .empty{color:#8a8578;font-size:13px;text-align:center;padding:30px 10px;}
+
+  .fab-add{
+    position:fixed;bottom:18px;right:18px;background:var(--coral);color:#fff;
+    border:none;width:52px;height:52px;border-radius:50%;font-size:26px;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;z-index:60;
+  }
+
+  dialog{border:none;border-radius:12px;padding:0;max-width:420px;width:90vw;}
+  dialog::backdrop{background:rgba(11,79,74,.45);}
+  .dialog-inner{padding:18px 20px;}
+  .dialog-inner h4{font-family:var(--serif);margin:0 0 10px;color:var(--teal-dark);}
+  .dialog-inner label{display:block;font-size:12px;margin:10px 0 4px;color:#665;font-weight:600;}
+  .dialog-inner input,.dialog-inner select,.dialog-inner textarea{
+    width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;font-family:var(--sans);
+  }
+  .dialog-actions{display:flex;gap:8px;margin-top:16px;justify-content:flex-end;}
+  .btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13.5px;font-weight:600;}
+  .btn.ghost{background:none;color:#888;}
+  .btn.solid{background:var(--teal);color:#fff;}
+
+  .searchresults{position:absolute;top:100%;left:0;right:0;background:#fff;border-radius:10px;
+    margin-top:6px;max-height:60vh;overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:70;}
+  .sr-item{padding:10px 14px;border-bottom:1px solid #eee;cursor:pointer;}
+  .sr-item:hover{background:#f4f2ec;}
+  .sr-cat{font-size:10px;text-transform:uppercase;color:var(--teal);font-weight:700;letter-spacing:.06em;}
+  .sr-name{font-size:14px;color:var(--ink);font-weight:600;}
+  .sr-note{font-size:12px;color:#777;}
+
+  .toolgrid{display:grid;grid-template-columns:1fr;gap:10px;}
+  .newsitem a{font-weight:600;font-size:14px;}
+  .footer-note{font-size:11.5px;color:#9a9585;text-align:center;margin-top:24px;line-height:1.6;}
+  .video-link{display:inline-block;margin-top:4px;font-size:13px;}
+
+  /* hands-free / accessibility controls */
+  .pedalrow{display:flex;align-items:center;gap:10px;margin-top:9px;flex-wrap:wrap;}
+  .pedallabel{display:flex;align-items:center;gap:6px;font-size:12.5px;color:rgba(255,255,255,.85);cursor:pointer;}
+  .pedallabel input{accent-color:var(--gold);width:16px;height:16px;}
+  .pedallabel-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:11.5px;padding:5px 10px;border-radius:8px;cursor:pointer;}
+  .pedallabel-btn:hover{background:rgba(255,255,255,.26);}
+  .pedallabel-btn.armed{background:var(--gold);color:var(--teal-dark);border-color:var(--gold);}
+  .pedallabel-btn.active{background:var(--gold);color:var(--teal-dark);border-color:var(--gold);}
+  .wakestatus{font-size:11px;color:var(--gold);margin-left:auto;}
+  body.wake-on header.top{box-shadow:0 0 0 2px var(--gold), 0 2px 10px rgba(0,0,0,.15);}
+
+  /* big-display mode for chairside projection */
+  body.big-display{font-size:1.22rem;}
+  body.big-display .wordmark{font-size:27px;}
+  body.big-display #globalSearch{font-size:19px;padding:15px 14px 15px 42px;}
+  body.big-display .section-title{font-size:27px;}
+  body.big-display .card{padding:22px 24px;}
+  body.big-display .card h3{font-size:1.25rem;}
+  body.big-display .card p{font-size:1.12rem;line-height:1.7;}
+  body.big-display .tagchip{font-size:13.5px;padding:7px 13px;}
+  body.big-display .cs-btn{font-size:22px;padding:34px 14px;min-height:140px;}
+  body.big-display .cs-btn .cs-icon{font-size:44px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brandrow">
+    <h1 class="wordmark">endo<span>/desk</span></h1>
+    <div class="tag">Clinical Reference</div>
+    <button id="shareBtn" class="share-btn" title="Share this app">⤴ Share</button>
+  </div>
+
+  <div class="searchwrap">
+    <span class="searchicon">🔍</span>
+    <input id="globalSearch" type="text" placeholder="Search dictionary, symptoms, meds, techniques, tools…" autocomplete="off">
+    <button id="voiceBtn" title="Voice search" aria-label="Voice search">🎙</button>
+    <div class="searchresults" id="searchResults" style="display:none;"></div>
+  </div>
+  <button id="chairsideToggle" class="chairside-toggle">⚡ Chairside Mode</button>
+  <div class="pedalrow">
+    <label class="pedallabel" title="Always-listening mic for the phrase 'Hey EndoDesk'. Responds to the phrase, not your specific voice. Off by default."><input type="checkbox" id="wakeToggle"> Wake phrase ("Hey EndoDesk")</label>
+    <button id="pedalSetup" class="pedallabel-btn">🦶 Pedal: <span id="pedalKeyLabel">none</span></button>
+    <button id="bigDisplayBtn" class="pedallabel-btn">🔍 Big display</button>
+    <span id="wakeStatus" class="wakestatus"></span>
+  </div>
+
+  <div class="shortcutbar" id="shortcutBar"></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="dictionary" class="active">Dictionary</button>
+  <button data-tab="symptoms">Symptoms</button>
+  <button data-tab="allergies">Allergies &amp; Meds</button>
+  <button data-tab="techniques">Techniques</button>
+  <button data-tab="tips">Tips &amp; Tricks</button>
+  <button data-tab="tools">Tools</button>
+  <button data-tab="media">Books & Media</button>
+  <button data-tab="patients">Patient Talk</button>
+  <button data-tab="marketing">Marketing</button>
+  <button data-tab="news">News</button>
+</nav>
+
+<main id="main"></main>
+
+<button class="fab-add" id="fabAdd" title="Suggest a database update">+</button>
+
+<dialog id="addDialog">
+  <div class="dialog-inner">
+    <h4>Add custom shortcut</h4>
+    <label>Label</label>
+    <input id="cbLabel" placeholder="e.g. My Irrigation SOP">
+    <label>Link to (search term or URL)</label>
+    <input id="cbTarget" placeholder="e.g. 'sodium hypochlorite' or https://...">
+    <div class="dialog-actions">
+      <button class="btn ghost" id="cbCancel">Cancel</button>
+      <button class="btn solid" id="cbSave">Save</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="suggestDialog">
+  <div class="dialog-inner">
+    <h4>Suggest a database update</h4>
+    <p style="font-size:12.5px;color:#777;margin-top:0;">Entries you submit here are saved locally on this device and flagged for review — see the note in the News tab about how live AI-sourced updates would work when this app is deployed with a backend.</p>
+    <label>Category</label>
+    <select id="sgCat">
+      <option value="dictionary">Dictionary term</option>
+      <option value="symptoms">Symptom</option>
+      <option value="allergies">Allergy / Medication</option>
+      <option value="techniques">Technique / Treatment</option>
+      <option value="tips">Tip / Trick</option>
+      <option value="tools">Tool</option>
+    </select>
+    <label>Title</label>
+    <input id="sgTitle">
+    <label>Details</label>
+    <textarea id="sgBody" rows="4"></textarea>
+    <div class="dialog-actions">
+      <button class="btn ghost" id="sgCancel">Cancel</button>
+      <button class="btn solid" id="sgSave">Submit</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="recentsDialog">
+  <div class="dialog-inner">
+    <h4>Recent entries</h4>
+    <div id="recentsList" style="max-height:50vh;overflow:auto;"></div>
+    <div class="dialog-actions">
+      <button class="btn ghost" id="recentsClear">Clear</button>
+      <button class="btn solid" id="recentsClose">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="chairside-overlay" id="chairsideOverlay">
+  <div class="chairside-header">
+    <div style="width:40px"></div>
+    <h2>Chairside Mode</h2>
+    <button class="chairside-close" id="chairsideClose">✕</button>
+  </div>
+  <div id="chairsideBody"></div>
+</div>
+
+<script>
+/* =========================================================
+   DATA — starter clinical reference database
+   ========================================================= */
+const DB = {
+  dictionary: [
+    {name:"Apexification", note:"Induction of a calcified barrier at the apex of an immature, non-vital tooth using a material such as MTA or calcium hydroxide, allowing conventional obturation.", tags:["pediatric","MTA"]},
+    {name:"Apexogenesis", note:"Vital pulp therapy performed on an immature permanent tooth with vital pulp to allow continued physiological root development and apical closure.", tags:["pediatric","vital pulp"]},
+    {name:"Working Length", note:"Distance from a coronal reference point to the point at which canal preparation and obturation should terminate — typically 0.5–1mm short of the radiographic apex.", tags:["core"]},
+    {name:"Glide Path", note:"Creation of a smooth, reproducible path from the orifice to working length prior to rotary/reciprocating shaping, reducing risk of ledging and instrument separation.", tags:["shaping"]},
+    {name:"Smear Layer", note:"Organic/inorganic debris layer created on canal walls during instrumentation; removed with EDTA/NaOCl alternation before obturation to improve sealer penetration.", tags:["irrigation"]},
+    {name:"MTA (Mineral Trioxide Aggregate)", note:"Bioactive calcium-silicate cement used for pulp capping, perforation repair, apexification, and retrograde fillings; biocompatible and hydrophilic.", tags:["material"]},
+    {name:"Bioceramic Sealer", note:"Hydraulic calcium-silicate based root canal sealer (e.g., EndoSequence BC, TotalFill) offering bioactivity and hydrophilic setting; often used with single-cone technique.", tags:["material","obturation"]},
+    {name:"C-shaped Canal", note:"Anatomic variant most common in mandibular second molars where canals are fused into a continuous C-shaped ribbon — requires modified cleaning/shaping strategy.", tags:["anatomy"]},
+    {name:"Isthmus", note:"A narrow, ribbon-shaped communication connecting two canals within the same root, frequently missed during cleaning — a common site of persistent infection.", tags:["anatomy"]},
+    {name:"Regenerative Endodontics", note:"Biologically based procedures (e.g., revascularization) aimed at replacing damaged pulp-dentin structures in immature necrotic teeth using disinfection + blood-clot scaffold ± growth factors.", tags:["regenerative"]},
+    {name:"Periapical Radiolucency", note:"Radiographic finding of decreased bone density at the root apex, associated with pulpal necrosis and periradicular inflammation/infection.", tags:["radiographic"]},
+    {name:"CBCT (Cone Beam CT)", note:"3D imaging modality used for complex anatomy assessment, missed canal detection, resorption diagnosis, and surgical planning; lower dose than medical CT.", tags:["imaging"]},
+    {name:"Vertical Root Fracture (VRF)", note:"Longitudinal fracture of the root, often presenting with a narrow, deep periodontal pocket and a 'halo' or J-shaped radiolucency; generally a poor prognosis.", tags:["diagnosis"]},
+    {name:"Internal Resorption", note:"Progressive resorption of dentin from within the canal space due to odontoclastic activity, often idiopathic or trauma-related; seen as a symmetric radiolucent enlargement.", tags:["pathology"]},
+    {name:"External Cervical Resorption (ECR)", note:"Aggressive resorptive process originating at the cervical area from the external surface, invading dentin around the pulp; classified using the Heithersay system.", tags:["pathology"]},
+  ],
+
+  symptoms: [
+    {name:"Lingering thermal pain (Irreversible Pulpitis)", note:"Sharp pain to cold/hot lasting >30s after stimulus removed; spontaneous nocturnal pain; poorly localized. Indicates irreversible pulpitis — RCT indicated.", severity:"high"},
+    {name:"Momentary thermal sensitivity (Reversible Pulpitis)", note:"Brief sharp pain to cold that resolves within seconds of stimulus removal; no spontaneous pain. Often manageable without RCT if cause addressed.", severity:"low"},
+    {name:"Pain on biting/percussion", note:"Suggests periradicular inflammation (symptomatic apical periodontitis) or cracked tooth — correlate with pulp vitality tests and transillumination/bite test.", severity:"medium"},
+    {name:"Spontaneous throbbing pain", note:"Classic for irreversible pulpitis or acute apical abscess; assess for swelling, fever, and lymphadenopathy to rule out spreading infection.", severity:"high"},
+    {name:"Diffuse swelling with fever/malaise", note:"Signals spreading odontogenic infection — check for airway involvement (Ludwig's angina red flags: floor-of-mouth swelling, trismus, dysphagia) — may require urgent referral.", severity:"high"},
+    {name:"Referred pain across midline / to ear/jaw", note:"Pulpal pain is often poorly localized and can refer along trigeminal branches; use selective anesthesia to localize the source tooth.", severity:"medium"},
+    {name:"Sinus tract / parulis", note:"Draining sinus tract indicates chronic apical abscess; trace with gutta-percha point and radiograph to identify causative tooth.", severity:"medium"},
+    {name:"No response to pulp testing (necrotic)", note:"No response to cold/EPT with radiographic apical changes confirms pulp necrosis; correlate — false negatives occur in multi-rooted/calcified teeth.", severity:"high"},
+    {name:"Lingering pain post-obturation (days)", note:"Mild tenderness to bite for a few days is expected periradicular healing response; escalating pain/swelling after 72h warrants re-evaluation for missed canal or flare-up.", severity:"medium"},
+  ],
+
+  allergies: [
+    {name:"Penicillin/Amoxicillin allergy", note:"Avoid penicillin-class antibiotics. Alternatives: clindamycin or azithromycin for odontogenic infection coverage. Document reaction type (rash vs anaphylaxis).", warn:true, tags:["antibiotic","drug allergy"]},
+    {name:"NSAID sensitivity / Asthma (AERD)", note:"Avoid ibuprofen/other NSAIDs in patients with aspirin-exacerbated respiratory disease; use acetaminophen ± opioid alternative for pain control.", warn:true, tags:["analgesic","drug allergy"]},
+    {name:"Sodium hypochlorite (NaOCl) accident", note:"Not a true allergy but a chemical injury risk — sudden severe pain, swelling, ecchymosis on extrusion. Manage with cold compress, analgesics, antibiotics if infection risk, close follow-up; avoid pressure irrigation and confirm apical patency/rubber dam seal to prevent recurrence.", warn:true, tags:["irrigation","emergency"]},
+    {name:"Latex allergy", note:"Use non-latex rubber dam and nitrile gloves; alert entire team and flag chart clearly.", warn:true, tags:["isolation","chairside"]},
+    {name:"Local anesthetic allergy (true, rare)", note:"True ester-anesthetic allergy is more common than amide; consider diphenhydramine as an alternative infiltration anesthetic per allergist clearance, or refer for allergy testing before elective care.", warn:true, tags:["anesthesia","drug allergy"]},
+    {name:"Sulfonamide allergy", note:"Avoid sulfonamide antibiotics; not first-line for endodontic infections regardless, but relevant for peri-procedural prescribing.", warn:false, tags:["antibiotic","drug allergy"]},
+    {name:"Bisphosphonate / antiresorptive therapy", note:"Increased risk of medication-related osteonecrosis of the jaw (MRONJ) with surgical endodontics; favor nonsurgical RCT where possible, consult prescribing physician for high-risk IV bisphosphonate patients.", warn:true, tags:["surgery","medical history"]},
+    {name:"Anticoagulant / antiplatelet therapy", note:"Generally continue for routine nonsurgical RCT; for surgical endodontics assess INR/bleeding risk and use local hemostatic measures — coordinate with physician before interrupting therapy.", warn:false, tags:["surgery","medical history"]},
+    {name:"Amoxicillin — standard adult dosing", note:"500mg TID or 875mg BID for 5–7 days for odontogenic infection with systemic signs; 1g loading dose commonly used for AAE antibiotic prophylaxis premedication regimen where indicated.", warn:false, tags:["antibiotic","dosing"]},
+    {name:"Clindamycin — penicillin-allergic alternative", note:"300mg QID for 5–7 days; effective against most anaerobic odontogenic pathogens; counsel re: C. difficile risk.", warn:false, tags:["antibiotic","dosing"]},
+    {name:"Ibuprofen + Acetaminophen combination", note:"400mg ibuprofen + 1000mg acetaminophen combined has strong evidence as first-line post-endodontic analgesia, often outperforming opioid combinations for dental pain.", warn:false, tags:["analgesic","dosing"]},
+  ],
+
+  techniques: [
+    {name:"Reciprocating single-file systems", note:"e.g., WaveOne Gold, Reciproc — efficient shaping with reduced instrument fatigue via asymmetric reciprocation; good for straightforward canals.", tags:["shaping"]},
+    {name:"Continuous rotation NiTi systems (heat-treated)", note:"e.g., ProTaper Ultimate, EdgeTaper Platinum — controlled-memory alloys improve flexibility and cyclic fatigue resistance in curved canals.", tags:["shaping"]},
+    {name:"Sonic/ultrasonic irrigant activation (EndoActivator/EndoUltra)", note:"Improves irrigant penetration into isthmuses and lateral canals versus needle irrigation alone; use after full working-length patency.", tags:["irrigation"]},
+    {name:"Negative pressure irrigation (EndoVac / GentleWave)", note:"Delivers irrigant apically while evacuating simultaneously, reducing extrusion risk versus positive-pressure needle irrigation in open apex or large canal cases.", tags:["irrigation"]},
+    {name:"Single-cone bioceramic obturation", note:"Matched single gutta-percha cone with hydraulic bioceramic sealer; simplified technique relying on sealer's bioactivity and dimensional stability rather than warm compaction.", tags:["obturation"]},
+    {name:"Warm vertical compaction (Schilder technique)", note:"Continuous wave/downpack + backfill for 3D obturation of canal irregularities, isthmuses, and lateral canals; higher technical demand, excellent adaptation.", tags:["obturation"]},
+    {name:"Microsurgical apicoectomy with ultrasonic retrotips", note:"Use of dental operating microscope + ultrasonic retro-prep for 3mm root-end resection and retrograde MTA/bioceramic filling; significantly improved outcomes vs traditional surgery.", tags:["surgery"]},
+    {name:"Regenerative endodontic procedure (revascularization)", note:"Disinfect canal with low-concentration NaOCl, induce bleeding from periapical tissues to form scaffold, place MTA/bioceramic barrier — used in immature necrotic permanent teeth.", tags:["regenerative"]},
+    {name:"Vital pulp therapy with calcium-silicate direct pulp cap", note:"Partial/full pulpotomy using MTA or Biodentine on cariously exposed but vital pulps to preserve pulp vitality, increasingly favored over RCT when criteria met.", tags:["vital pulp"]},
+    {name:"Dynamic navigation-guided access", note:"Real-time 3D-tracked guided access for calcified canals or unusual anatomy, reducing perforation risk versus freehand access.", tags:["technology"]},
+  ],
+
+  tips: [
+    {name:"Pre-bend for canal negotiation", note:"Pre-curve hand files (10-15K) rather than relying on rotary alone for initial negotiation of curved/calcified canals — protects glide path integrity.", tags:["shaping"]},
+    {name:"Manage sodium hypochlorite accidents proactively", note:"Confirm rubber dam seal and apical patency before each irrigation; use a side-vented needle 2-3mm short of working length and slow, passive delivery.", tags:["irrigation","safety"]},
+    {name:"Use dual rubber dam / OraSeal for isolation of subgingival margins", note:"Improves seal on teeth with subgingival caries or fractures, reducing microleakage risk during treatment.", tags:["isolation"]},
+    {name:"Take a pre-op bitewing/PA at a slight mesial or distal angle", note:"Helps separate overlapping canals and roots (SLOB rule) before treatment planning, especially in molars.", tags:["imaging","diagnosis"]},
+    {name:"Confirm patency at every irrigation exchange", note:"Recapitulate with a small hand file to working length between irrigant changes to prevent apical debris packing and maintain a patent apical foramen.", tags:["irrigation"]},
+    {name:"Warm the sealer syringe slightly before use", note:"Improves flow characteristics of bioceramic sealers for more even coating of canal walls without over-thinning.", tags:["obturation","material"]},
+    {name:"Use magnification early, not just for retreatment", note:"Routine use of loupes/microscope on primary cases improves canal/isthmus detection and reduces missed anatomy.", tags:["visualization"]},
+    {name:"Photograph pre-, mid-, and post-op under the microscope", note:"Builds a documented outcomes record for case review, referrals, insurance narratives, and patient education.", tags:["documentation","referrals"]},
+  ],
+
+  tools: [
+    {name:"Apex Locators (electronic)", note:"Devices like Root ZX or Propex Pixi provide real-time working-length confirmation via impedance measurement; use alongside radiographs, not as a sole determinant.", tags:["diagnostics"]},
+    {name:"Dental Operating Microscope (DOM)", note:"Magnification 3–25x standard of care for modern endodontics — improves canal detection, MB2 location, crack diagnosis, and surgical precision.", tags:["visualization"]},
+    {name:"CBCT unit (limited field of view)", note:"Small-volume CBCT for endodontic diagnosis/treatment planning offers lower radiation dose than full-volume scans while resolving complex anatomy.", tags:["imaging"]},
+    {name:"GentleWave System", note:"Multisonic irrigation/cleaning system delivering broad-spectrum acoustic energy for enhanced debris and biofilm removal in minimally-shaped canals.", tags:["irrigation"]},
+    {name:"Endodontic motor with adaptive torque control", note:"Motors like X-Smart iQ or VDW.GOLD adjust rotational speed/torque in real time to reduce file separation risk during shaping.", tags:["shaping"]},
+    {name:"Cordless obturation devices (e.g., Calamus, BeeFill)", note:"Combine downpack heat plugger and backfill extruder for efficient warm vertical/continuous wave obturation.", tags:["obturation"]},
+    {name:"Dynamic navigation systems (e.g., Neocis-adjacent endodontic guidance)", note:"Emerging chairside 3D-tracked access guidance for calcified/atypical canals, reducing procedural risk.", tags:["technology","emerging"]},
+    {name:"AI-assisted radiograph/CBCT analysis software", note:"Deep-learning tools (e.g., Overjet, Pearl, Diagnocat) flag periapical radiolucencies, missed canals, and resorption on 2D/3D images to support — not replace — clinical judgment.", tags:["AI","emerging"]},
+  ],
+
+  media: [
+    {name:"Cohen's Pathways of the Pulp (12th ed.) — Berman & Hargreaves", note:"The most widely used core endodontic reference text; comprehensive coverage of diagnosis, biology, treatment planning and current techniques.", type:"book", tags:["textbook","core"]},
+    {name:"Ingle's Endodontics (7th ed.) — Rotstein & Ingle", note:"Two-volume authoritative reference spanning the science and practice of endodontics, contributed to by global specialists.", type:"book", tags:["textbook","core"]},
+    {name:"Endodontics: Principles and Practice (6th ed.) — Torabinejad, Fouad, Shabahang", note:"Widely used residency textbook balancing foundational science with clinical protocols; strong on treatment planning.", type:"book", tags:["textbook","residency"]},
+    {name:"Clinical Endodontics — Blicher, Pryles, Lin & Li", note:"Practical, step-by-step clinical manual with quick-reference protocols — popular for chairside use and resident training.", type:"book", tags:["textbook","chairside"]},
+    {name:"Problem Solving in Endodontics (5th ed.) — Gutmann & Lovdahl", note:"Case-based approach to prevention, identification, and management of endodontic complications — excellent for troubleshooting.", type:"book", tags:["textbook","complications"]},
+    {name:"AAE Annual Session recorded lectures", note:"American Association of Endodontists conference recordings covering current techniques, case reviews, and CE credit.", type:"video", url:"https://www.aae.org", tags:["CE","association"]},
+    {name:"Style Italiano Endodontics (YouTube/Instagram)", note:"High-production case walkthroughs and technique videos from a well-known international clinician collective.", type:"video", tags:["social","technique"]},
+    {name:"DentalTown Endodontics forum", note:"Peer discussion forum with real-world case photos, complications, and technique debates among practicing endodontists.", type:"community", url:"https://www.dentaltown.com", tags:["community","complications"]},
+  ],
+};
+
+// Custom shortcuts stored locally
+let customButtons = JSON.parse(localStorage.getItem('endodesk_custom_buttons') || '[]');
+let suggestions = JSON.parse(localStorage.getItem('endodesk_suggestions') || '[]');
+
+const DEFAULT_SHORTCUTS = [
+  {label:"⚡ Working Length", target:"Working Length", primary:true},
+  {label:"⚠ Allergies", target:"allergies-tab"},
+  {label:"🦷 Pulp Testing", target:"Lingering thermal pain"},
+  {label:"💧 Irrigation Protocol", target:"Sodium hypochlorite"},
+  {label:"💊 Rx Reference", target:"Amoxicillin"},
+  {label:"🚨 Emergency Swelling", target:"Diffuse swelling"},
+];
+
+/* =========================================================
+   RENDER HELPERS
+   ========================================================= */
+function el(html){const d=document.createElement('div');d.innerHTML=html.trim();return d.firstChild;}
+
+function renderShortcutBar(){
+  const bar=document.getElementById('shortcutBar');
+  bar.innerHTML='';
+  const sorted = sortByUsage(DEFAULT_SHORTCUTS, s=>'sc:'+s.target);
+  sorted.forEach(s=>{
+    const c=el(`<button class="chip ${s.primary?'primary':''}">${s.label}</button>`);
+    c.onclick=()=>{ track('sc:'+s.target); handleShortcut(s.target); };
+    bar.appendChild(c);
+  });
+  customButtons.forEach((s,i)=>{
+    const c=el(`<button class="chip">${s.label} ✕</button>`);
+    c.onclick=(e)=>{
+      // if click near the end (the x), remove; else navigate
+      const rect=c.getBoundingClientRect();
+      if(e.clientX > rect.right-22){
+        customButtons.splice(i,1);
+        localStorage.setItem('endodesk_custom_buttons', JSON.stringify(customButtons));
+        renderShortcutBar();
+      } else {
+        handleShortcut(s.target);
+      }
+    };
+    bar.appendChild(c);
+  });
+  const rec=el(`<button class="chip">🕑 Recents</button>`);
+  rec.onclick=openRecents;
+  bar.appendChild(rec);
+
+  const add=el(`<button class="chip addbtn">+ Add</button>`);
+  add.onclick=()=>document.getElementById('addDialog').showModal();
+  bar.appendChild(add);
+}
+
+function handleShortcut(target){
+  if(target==='allergies-tab'){ switchTab('allergies'); return; }
+  if(/^https?:\/\//.test(target)){ window.open(target,'_blank'); return; }
+  document.getElementById('globalSearch').value=target;
+  runSearch(target);
+  document.getElementById('globalSearch').scrollIntoView({behavior:'smooth'});
+}
+
+const TAB_LABELS = {
+  dictionary:"Dictionary", symptoms:"Symptoms", allergies:"Allergies & Meds",
+  techniques:"Techniques & Treatments", tips:"Tips & Tricks", tools:"Tools",
+  media:"Books & Media", patients:"Patient Talk", marketing:"Marketing", news:"News"
+};
+
+function cardFor(cat,item){
+  let badges='';
+  if(item.severity) badges += `<span class="badge ${item.severity==='high'?'warn':''}">${item.severity} priority</span>`;
+  if(item.warn) badges += `<span class="badge warn">Safety flag</span>`;
+  if(item.type) badges += `<span class="badge gold">${item.type}</span>`;
+  (item.tags||[]).forEach(t=>badges+=`<button class="badge tagbtn" data-tag="${t}">${t}</button>`);
+  const link = item.url ? `<a class="video-link" href="${item.url}" target="_blank">Open source ↗</a>` : '';
+  return `<div class="card">
+    <div class="meta">${TAB_LABELS[cat]}</div>
+    <h3>${item.name}</h3>
+    <p>${item.note}</p>
+    ${link}
+    <div class="badges">${badges}</div>
+  </div>`;
+}
+
+let activeTagFilter = null;
+
+function renderTab(cat){
+  const main=document.getElementById('main');
+  if(['dictionary','symptoms','allergies','techniques','tips','tools','media'].includes(cat)){
+    if(activeTagFilter && activeTagFilter.cat!==cat) activeTagFilter=null;
+    const allItems = DB[cat];
+    const allTags = [...new Set(allItems.flatMap(i=>i.tags||[]))].sort();
+    const items = activeTagFilter ? allItems.filter(i=>(i.tags||[]).includes(activeTagFilter.tag)) : allItems;
+
+    main.innerHTML = `<div class="section-title">${TAB_LABELS[cat]}</div>
+      <div class="section-sub">${items.length} entries — tap the search bar above to filter across every category at once, or tap a tag below to narrow this list.</div>
+      ${allTags.length ? `<div class="tagbar" id="tagbar"></div>` : ''}
+      <div id="listArea"></div>`;
+
+    if(allTags.length){
+      const tagbar=document.getElementById('tagbar');
+      if(activeTagFilter){
+        const clearBtn=el(`<button class="tagchip clear">✕ Clear filter: ${activeTagFilter.tag}</button>`);
+        clearBtn.onclick=()=>{ activeTagFilter=null; renderTab(cat); };
+        tagbar.appendChild(clearBtn);
+      }
+      allTags.forEach(t=>{
+        const active = activeTagFilter && activeTagFilter.tag===t;
+        const chip=el(`<button class="tagchip ${active?'active':''}">${t}</button>`);
+        chip.onclick=()=>{ activeTagFilter = active ? null : {cat,tag:t}; renderTab(cat); };
+        tagbar.appendChild(chip);
+      });
+    }
+
+    const listArea=document.getElementById('listArea');
+    if(!items.length){
+      listArea.appendChild(el(`<div class="empty">No entries with this tag yet.</div>`));
+    }
+    items.forEach(item=>listArea.appendChild(el(cardFor(cat,item))));
+    listArea.querySelectorAll('.tagbtn').forEach(b=>{
+      b.onclick=()=>{ activeTagFilter={cat, tag:b.dataset.tag}; renderTab(cat); };
+    });
+    // append any user-submitted suggestions for this category
+    suggestions.filter(s=>s.cat===cat).forEach(s=>{
+      listArea.appendChild(el(`<div class="card" style="border-color:var(--gold)">
+        <div class="meta">Pending review — user submitted</div>
+        <h3>${s.title}</h3><p>${s.body}</p></div>`));
+    });
+  } else if(cat==='patients'){
+    renderPatients(main);
+  } else if(cat==='marketing'){
+    renderMarketing(main);
+  } else if(cat==='news'){
+    renderNews(main);
+  }
+}
+
+function switchTab(cat){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===cat));
+  hideSearchResults();
+  renderTab(cat);
+}
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  if(e.target.tagName==='BUTTON') switchTab(e.target.dataset.tab);
+});
+
+/* =========================================================
+   SEARCH — flattened index across every category
+   ========================================================= */
+function buildIndex(){
+  const idx=[];
+  Object.keys(DB).forEach(cat=>{
+    DB[cat].forEach(item=>idx.push({cat,name:item.name,note:item.note,item}));
+  });
+  suggestions.forEach(s=>idx.push({cat:s.cat,name:s.title+" (pending)",note:s.body,item:{name:s.title,note:s.body}}));
+  return idx;
+}
+let SEARCH_INDEX = buildIndex();
+
+function runSearch(q){
+  const box=document.getElementById('searchResults');
+  q=q.trim().toLowerCase();
+  if(!q){ box.style.display='none'; return; }
+  const results = SEARCH_INDEX.filter(r =>
+    r.name.toLowerCase().includes(q) || r.note.toLowerCase().includes(q)
+  ).slice(0,25);
+  if(!results.length){
+    box.innerHTML = `<div class="sr-item"><span class="sr-note">No matches. Try a shorter term, or add it via the Suggest Update button in the News tab.</span></div>`;
+  } else {
+    box.innerHTML = results.map(r=>`
+      <div class="sr-item" data-cat="${r.cat}" data-name="${r.name.replace(/"/g,'&quot;')}">
+        <div class="sr-cat">${TAB_LABELS[r.cat]}</div>
+        <div class="sr-name">${r.name}</div>
+        <div class="sr-note">${r.note.slice(0,110)}${r.note.length>110?'…':''}</div>
+      </div>`).join('');
+  }
+  box.style.display='block';
+}
+
+function hideSearchResults(){ document.getElementById('searchResults').style.display='none'; }
+
+document.getElementById('globalSearch').addEventListener('input', e=>runSearch(e.target.value));
+document.getElementById('searchResults').addEventListener('click', e=>{
+  const row=e.target.closest('.sr-item');
+  if(!row || !row.dataset.cat) return;
+  navigateToEntry(row.dataset.cat, row.dataset.name);
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.searchwrap')) hideSearchResults();
+});
+
+/* =========================================================
+   CUSTOM SHORTCUT DIALOG
+   ========================================================= */
+const addDialog=document.getElementById('addDialog');
+document.getElementById('fabAdd').onclick=()=>document.getElementById('suggestDialog').showModal();
+document.getElementById('cbCancel').onclick=()=>addDialog.close();
+document.getElementById('cbSave').onclick=()=>{
+  const label=document.getElementById('cbLabel').value.trim();
+  const target=document.getElementById('cbTarget').value.trim();
+  if(!label||!target) return;
+  customButtons.push({label,target});
+  localStorage.setItem('endodesk_custom_buttons', JSON.stringify(customButtons));
+  document.getElementById('cbLabel').value='';
+  document.getElementById('cbTarget').value='';
+  addDialog.close();
+  renderShortcutBar();
+};
+
+const suggestDialog=document.getElementById('suggestDialog');
+document.getElementById('sgCancel').onclick=()=>suggestDialog.close();
+document.getElementById('sgSave').onclick=()=>{
+  const cat=document.getElementById('sgCat').value;
+  const title=document.getElementById('sgTitle').value.trim();
+  const body=document.getElementById('sgBody').value.trim();
+  if(!title||!body) return;
+  suggestions.push({cat,title,body,ts:Date.now()});
+  localStorage.setItem('endodesk_suggestions', JSON.stringify(suggestions));
+  SEARCH_INDEX = buildIndex();
+  document.getElementById('sgTitle').value='';
+  document.getElementById('sgBody').value='';
+  suggestDialog.close();
+  renderTab(document.querySelector('nav.tabs button.active').dataset.tab);
+};
+
+/* =========================================================
+   STATIC CONTENT TABS
+   ========================================================= */
+function renderPatients(main){
+  main.innerHTML = `
+    <div class="section-title">Talking With Patients</div>
+    <div class="section-sub">Language that reduces anxiety and builds trust before, during, and after treatment.</div>
+    <div class="grid2" id="pt"></div>`;
+  const pt=document.getElementById('pt');
+  const scripts=[
+    {h:"Reframing 'root canal' fear", b:"Say: “Root canal treatment relieves the pain you're feeling — most patients tell us the appointment itself is no worse than getting a filling.” Naming the fear first, then correcting it, lands better than avoiding the phrase."},
+    {h:"Explaining diagnosis in plain terms", b:"Avoid 'irreversible pulpitis' unprompted. Try: “The nerve inside this tooth is inflamed and can't heal on its own — treating it now prevents an infection and saves the tooth.”"},
+    {h:"Presenting cost/value", b:"Frame against the alternative: “Compared to extraction plus an implant or bridge, root canal treatment is usually faster, less invasive, and keeps your natural tooth.”"},
+    {h:"Setting expectations on post-op discomfort", b:"“It's normal to feel soreness when biting for 2–4 days — that's the ligament around the tooth settling down, not a sign something went wrong. Call us if pain increases after day 2 instead of easing.”"},
+    {h:"Handling a referral conversation (from GP to endo)", b:"“Your dentist referred you to us because we specialize in exactly this kind of tooth pain — we'll take it from here and send them a full report once we're done.”"},
+    {h:"Delivering a guarded prognosis", b:"“I want to be upfront: this tooth has a fair chance, not a guaranteed one, given the cracked/resorbed root. I'll walk you through what we're watching for at each visit.”"},
+    {h:"Managing dental anxiety chairside", b:"Offer a stop-signal (“raise your left hand any time and I'll pause immediately”), narrate before each step (“you'll feel some pressure now, no sharpness”), and keep visits on schedule to build trust."},
+    {h:"After-visit follow-up call/text", b:"A short check-in message 24–48h post-treatment (“How are you feeling? Reply here if anything's concerning you”) measurably improves perceived care quality and reduces anxious call-backs."},
+  ];
+  scripts.forEach(s=>pt.appendChild(el(`<div class="card"><h3>${s.h}</h3><p>${s.b}</p></div>`)));
+}
+
+function renderMarketing(main){
+  main.innerHTML = `
+    <div class="section-title">Marketing & Practice Growth</div>
+    <div class="section-sub">Ideas specific to specialist referral-based endodontic practices.</div>
+    <div class="grid2" id="mk"></div>`;
+  const mk=document.getElementById('mk');
+  const ideas=[
+    {h:"Referring-dentist report turnaround", b:"Send a same-day digital report (radiograph + 1-line summary + prognosis) to the referring GP after every visit — the single highest-leverage habit for repeat referrals."},
+    {h:"Microsite case galleries", b:"Publish anonymized before/after radiograph case studies (with consent) on your site — GPs vet specialists partly by visible technical quality."},
+    {h:"Lunch-and-learn CE for local GP offices", b:"Short, practical CE talks ('when to refer a cracked tooth') at nearby general practices build the personal relationships that drive referral volume more than ads do."},
+    {h:"Google Business Profile + review flow", b:"Automate a post-visit review request text 2–3 days after treatment (once discomfort has settled) — timing matters more than volume of asks."},
+    {h:"Same-day emergency triage line", b:"Advertise a dedicated emergency line to both patients and referring offices — endodontic emergencies are one of the few dental scenarios where speed itself is the marketing message."},
+    {h:"Instagram/short-video patient education", b:"Short, non-graphic explainer clips ('why a cracked tooth hurts on release, not on bite') perform well organically and build pre-visit trust."},
+    {h:"Specialty directory + insurance-network presence", b:"Keep Zocdoc/Healthgrades/insurance directory listings current — many self-referred emergency patients search these directly."},
+    {h:"Loyalty with referring specialists (perio/prostho)", b:"Cross-referral relationships with periodontists and prosthodontists on implant-vs-endo borderline cases build a two-way pipeline, not just GP-to-endo."},
+  ];
+  ideas.forEach(s=>mk.appendChild(el(`<div class="card"><h3>${s.h}</h3><p>${s.b}</p></div>`)));
+}
+
+function renderNews(main){
+  main.innerHTML = `
+    <div class="section-title">News, Associations & Innovation</div>
+    <div class="section-sub">Where to track breaking technique and AI developments in endodontics.</div>
+    <div class="grid2" id="nw"></div>
+    <div class="card" style="margin-top:14px;border-color:var(--gold)">
+      <h3>What's real right now vs. what needs a backend</h3>
+      <p><strong>Real today:</strong> the shortcut bar and Chairside Mode grid genuinely re-sort themselves by which buttons you actually tap most (stored on-device) — true adaptive personalization, no server required. Search and every screen load instantly because there are zero network calls.</p>
+      <p><strong>Needs a backend to be real, not just claimed:</strong> "real-time AI updates" and org-wide "self-learning" require a server: a scheduled job where an LLM (via the Claude API) scans association journals/guideline pages, drafts candidate entries, and pushes them to a shared database (e.g. Supabase/Postgres) behind a human review step — clinical content should never auto-publish unreviewed. The <strong>Suggest Update</strong> button (bottom-right +) is the manual seed of that pipeline today.</p>
+    </div>`;
+  const nw=document.getElementById('nw');
+  const items=[
+    {h:"American Association of Endodontists (AAE)", b:"Clinical guidelines, position statements, CE, and the Journal of Endodontics abstract feed — the primary US specialty association.", url:"https://www.aae.org"},
+    {h:"European Society of Endodontology (ESE)", b:"European clinical guidelines (e.g. quality guidelines for root canal treatment) and congress proceedings.", url:"https://www.termedia.pl"},
+    {h:"Journal of Endodontics (JOE)", b:"Leading peer-reviewed research journal — track table-of-contents alerts for new technique and materials studies.", url:"https://www.jendodon.com"},
+    {h:"International Endodontic Journal (IEJ)", b:"Peer-reviewed journal of the ESE, strong on European clinical guideline development and systematic reviews.", url:"https://onlinelibrary.wiley.com/journal/13652591"},
+    {h:"AAE Annual Session", b:"Yearly conference where major technique/material innovations (bioceramics, GentleWave-class systems, guided endo) are typically first presented clinically.", url:"https://www.aae.org"},
+    {h:"AI-in-dentistry tracking", b:"Watch FDA 510(k) clearances and vendor announcements (Overjet, Pearl, Diagnocat, VideaHealth) for AI-assisted radiograph/CBCT diagnostic tools entering endodontic workflows.", url:"https://www.fda.gov/medical-devices"},
+  ];
+  items.forEach(s=>nw.appendChild(el(`<div class="card newsitem"><h3>${s.h}</h3><p>${s.b}</p><a href="${s.url}" target="_blank">Visit source ↗</a></div>`)));
+}
+
+/* =========================================================
+   VOICE SEARCH — one tap, speak, done. No typing.
+   Also: "Hey EndoDesk" wake-phrase listener (optional toggle,
+   OFF by default), foot-pedal key binding, big-display mode,
+   and recents tracking. All client-side, no network calls.
+   ========================================================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const voiceBtn = document.getElementById('voiceBtn');
+let voiceRec = null;
+let wakeRec = null;
+let wakeEnabled = false;
+let wakeRunning = false;
+let wakeSuspended = false;
+
+function beep(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    const ctx = new AC();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type='sine'; o.frequency.value=880;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.18);
+    o.start(); o.stop(ctx.currentTime+0.2);
+    setTimeout(()=>{ try{ctx.close();}catch(e){} }, 350);
+  }catch(e){}
+}
+
+function startVoiceSearch(){
+  if(!SR || !voiceRec) return;
+  try{ voiceRec.start(); }catch(e){}
+}
+
+function ensureWake(){
+  if(!SR || !wakeEnabled || wakeRunning || wakeSuspended) return;
+  try{ wakeRec.start(); }catch(e){}
+}
+
+(function setupVoice(){
+  if(!SR){
+    if(voiceBtn) voiceBtn.style.display='none';
+    const wt=document.getElementById('wakeToggle'); if(wt) wt.style.display='none';
+    const ws=document.getElementById('wakeStatus'); if(ws) ws.textContent='';
+    return;
+  }
+
+  // --- one-shot voice search ---
+  voiceRec = new SR();
+  voiceRec.lang='en-US'; voiceRec.interimResults=false; voiceRec.maxAlternatives=1;
+  voiceRec.onstart=()=>{ if(voiceBtn) voiceBtn.classList.add('listening'); };
+  voiceRec.onend=()=>{
+    if(voiceBtn) voiceBtn.classList.remove('listening');
+    if(wakeEnabled){ wakeSuspended=false; ensureWake(); }
+  };
+  voiceRec.onresult=(e)=>{
+    const said=e.results[0][0].transcript;
+    document.getElementById('globalSearch').value=said;
+    runSearch(said);
+  };
+  if(voiceBtn) voiceBtn.onclick=startVoiceSearch;
+
+  // --- continuous wake-phrase listener ---
+  wakeRec = new SR();
+  wakeRec.lang='en-US'; wakeRec.continuous=true; wakeRec.interimResults=true; wakeRec.maxAlternatives=1;
+  wakeRec.onstart=()=>{ wakeRunning=true; };
+  wakeRec.onend=()=>{ wakeRunning=false; if(wakeEnabled && !wakeSuspended) ensureWake(); };
+  wakeRec.onerror=()=>{ /* transient; onend restarts if still enabled */ };
+  wakeRec.onresult=(e)=>{
+    let text='';
+    for(let i=e.resultIndex; i<e.results.length; i++){ text += e.results[i][0].transcript + ' '; }
+    if(text.toLowerCase().includes('hey endodesk')){
+      wakeSuspended=true;             // pause auto-restart while voice search runs
+      try{ wakeRec.stop(); }catch(e2){}
+      beep();
+      setTimeout(()=>{ startVoiceSearch(); }, 350);
+    }
+  };
+
+  const wt=document.getElementById('wakeToggle');
+  if(wt){
+    wt.addEventListener('change', ()=>{
+      wakeEnabled = wt.checked;
+      document.body.classList.toggle('wake-on', wakeEnabled);
+      const ws=document.getElementById('wakeStatus');
+      if(ws) ws.textContent = wakeEnabled ? '● Listening for “Hey EndoDesk”' : '';
+      if(wakeEnabled) ensureWake();
+    });
+  }
+})();
+
+/* =========================================================
+   FOOT-PEDAL KEY BINDING — bind any key (a foot pedal appears
+   as a keypress) to start voice search hands-free.
+   ========================================================= */
+let pedalKey = localStorage.getItem('endodesk_pedal_key') || '';
+let pedalArming = false;
+const pedalSetupBtn = document.getElementById('pedalSetup');
+function updatePedalLabel(){
+  const el=document.getElementById('pedalKeyLabel');
+  if(el) el.textContent = pedalKey ? ('“'+pedalKey+'”') : 'none (tap to set)';
+}
+if(pedalSetupBtn){
+  pedalSetupBtn.onclick=()=>{
+    pedalArming=true;
+    pedalSetupBtn.classList.add('armed');
+    pedalSetupBtn.innerHTML='🦶 Press any key…';
+    const lbl=document.getElementById('pedalKeyLabel');
+    if(lbl) lbl.textContent='listening…';
+  };
+}
+document.addEventListener('keydown',(e)=>{
+  if(pedalArming){
+    e.preventDefault();
+    pedalKey = (e.key && e.key.length===1) ? e.key.toUpperCase() : (e.key||'');
+    localStorage.setItem('endodesk_pedal_key', pedalKey);
+    pedalArming=false;
+    if(pedalSetupBtn){
+      pedalSetupBtn.classList.remove('armed');
+      pedalSetupBtn.innerHTML='🦶 Pedal: <span id="pedalKeyLabel"></span>';
+    }
+    updatePedalLabel();
+    return;
+  }
+  if(pedalKey && (e.key===pedalKey || (e.key && e.key.toUpperCase()===pedalKey))){
+    e.preventDefault();
+    const overlay=document.getElementById('chairsideOverlay');
+    if(overlay && overlay.classList.contains('open')){
+      overlay.classList.remove('open');
+    } else {
+      startVoiceSearch();
+    }
+  }
+});
+updatePedalLabel();
+
+/* =========================================================
+   BIG-DISPLAY MODE — larger type/spacing for chairside projection.
+   ========================================================= */
+let bigDisplay = localStorage.getItem('endodesk_big_display')==='1';
+const bigDisplayBtn = document.getElementById('bigDisplayBtn');
+function applyBigDisplay(){
+  document.body.classList.toggle('big-display', bigDisplay);
+  if(bigDisplayBtn) bigDisplayBtn.classList.toggle('active', bigDisplay);
+}
+if(bigDisplayBtn){
+  bigDisplayBtn.onclick=()=>{
+    bigDisplay=!bigDisplay;
+    localStorage.setItem('endodesk_big_display', bigDisplay?'1':'0');
+    applyBigDisplay();
+  };
+}
+applyBigDisplay();
+
+/* =========================================================
+   RECENTS — last entries you actually opened (search + Chairside).
+   ========================================================= */
+let recents = JSON.parse(localStorage.getItem('endodesk_recents') || '[]');
+function recordRecent(cat, name){
+  if(!cat || !name) return;
+  recents = recents.filter(r=>!(r.cat===cat && r.name===name));
+  recents.unshift({cat, name});
+  if(recents.length>12) recents = recents.slice(0,12);
+  localStorage.setItem('endodesk_recents', JSON.stringify(recents));
+}
+function navigateToEntry(cat, name){
+  track('sr:'+name);
+  recordRecent(cat, name);
+  switchTab(cat);
+  hideSearchResults();
+  setTimeout(()=>{
+    const heading = [...document.querySelectorAll('#listArea h3')].find(h=>h.textContent===name)
+                 || [...document.querySelectorAll('main h3')].find(h=>h.textContent===name);
+    if(heading) heading.scrollIntoView({behavior:'smooth', block:'center'});
+  },60);
+}
+function openRecents(){
+  const list=document.getElementById('recentsList');
+  if(!list) return;
+  list.innerHTML='';
+  if(!recents.length){
+    list.appendChild(el(`<div class="empty">No recent entries yet. Open an item from search or Chairside Mode and it'll show up here.</div>`));
+  } else {
+    recents.forEach(r=>{
+      list.appendChild(el(`<div class="sr-item" data-cat="${r.cat}" data-name="${r.name.replace(/\"/g,'&quot;')}">
+        <div class="sr-cat">${TAB_LABELS[r.cat]||r.cat}</div>
+        <div class="sr-name">${r.name}</div></div>`));
+    });
+  }
+  const d=document.getElementById('recentsDialog');
+  if(d) d.showModal();
+}
+(()=>{
+  const rl=document.getElementById('recentsList');
+  if(rl) rl.addEventListener('click', e=>{
+    const row=e.target.closest('.sr-item');
+    if(!row || !row.dataset.cat) return;
+    const d=document.getElementById('recentsDialog'); if(d) d.close();
+    navigateToEntry(row.dataset.cat, row.dataset.name);
+  });
+  const rc=document.getElementById('recentsClose'); if(rc) rc.onclick=()=>{ const d=document.getElementById('recentsDialog'); if(d) d.close(); };
+  const rclr=document.getElementById('recentsClear'); if(rclr) rclr.onclick=()=>{ recents=[]; localStorage.setItem('endodesk_recents','[]'); openRecents(); };
+})();
+
+/* =========================================================
+   CHAIRSIDE MODE — one tap, big targets, glove-friendly.
+   Each button jumps straight to a pre-picked answer, no list to scan.
+   ========================================================= */
+const CHAIRSIDE_ITEMS = [
+  {icon:"📏", label:"Working Length", cat:"dictionary", find:"Working Length"},
+  {icon:"⚠️", label:"Allergy Check", cat:"allergies", find:"Penicillin/Amoxicillin allergy"},
+  {icon:"💧", label:"NaOCl Safety", cat:"allergies", find:"Sodium hypochlorite"},
+  {icon:"🚨", label:"Swelling / Emergency", cat:"symptoms", find:"Diffuse swelling"},
+  {icon:"🦷", label:"Cold Test Reading", cat:"symptoms", find:"Lingering thermal pain"},
+  {icon:"🧪", label:"Sealer / Obturation", cat:"techniques", find:"Single-cone bioceramic"},
+  {icon:"💊", label:"Post-op Rx", cat:"allergies", find:"Ibuprofen + Acetaminophen"},
+  {icon:"🩹", label:"Post-op Pain Talk", cat:"patients", find:"post-op discomfort"},
+];
+
+function openChairside(){
+  const body=document.getElementById('chairsideBody');
+  body.innerHTML = `<div class="chairside-grid" id="csGrid"></div>`;
+  const grid=document.getElementById('csGrid');
+  const sorted = sortByUsage(CHAIRSIDE_ITEMS, it=>'cs:'+it.label);
+  sorted.forEach(it=>{
+    const b=el(`<button class="cs-btn"><span class="cs-icon">${it.icon}</span>${it.label}</button>`);
+    b.onclick=()=>{ track('cs:'+it.label); showChairsideAnswer(it); };
+    grid.appendChild(b);
+  });
+  document.getElementById('chairsideOverlay').classList.add('open');
+}
+function showChairsideAnswer(it){
+  const body=document.getElementById('chairsideBody');
+  let entry;
+  if(it.cat==='patients'){
+    entry={name:"Post-op discomfort — what to tell the patient", note:"“It's normal to feel soreness when biting for 2–4 days — that's the ligament settling down, not a sign something went wrong. Call us if pain increases after day 2 instead of easing.”"};
+  } else {
+    entry = DB[it.cat].find(x=>x.name.toLowerCase().includes(it.find.toLowerCase())) || {name:it.label, note:"No match found — check the full database."};
+  }
+  recordRecent(it.cat, entry.name);
+  body.innerHTML = `
+    <div class="cs-result">
+      <h3>${entry.name}</h3>
+      <p>${entry.note}</p>
+      <button class="cs-back" id="csBack">← Back to grid</button>
+    </div>`;
+  document.getElementById('csBack').onclick=openChairside;
+}
+document.getElementById('chairsideToggle').onclick=openChairside;
+document.getElementById('chairsideClose').onclick=()=>document.getElementById('chairsideOverlay').classList.remove('open');
+
+/* =========================================================
+   REAL LOCAL "SELF-LEARNING" — genuinely adaptive, no backend needed.
+   Every tap on a shortcut/chairside button/search result increments a
+   usage counter in localStorage. Shortcut bar re-sorts itself by actual
+   usage frequency, so the app narrows toward *your* habits over time.
+   This is honest client-side personalization — not the same as a live
+   AI model retraining on population data (see News tab for that roadmap).
+   ========================================================= */
+let usage = JSON.parse(localStorage.getItem('endodesk_usage') || '{}');
+function track(key){
+  usage[key] = (usage[key]||0)+1;
+  localStorage.setItem('endodesk_usage', JSON.stringify(usage));
+}
+function sortByUsage(list, keyFn){
+  return [...list].sort((a,b)=> (usage[keyFn(b)]||0) - (usage[keyFn(a)]||0));
+}
+
+/* =========================================================
+   SHARE — one tap, native share sheet or copy link
+   ========================================================= */
+document.getElementById('shareBtn').onclick=async ()=>{
+  const url = window.location.href;
+  const data = {title:'endo/desk — Clinical Reference', text:'A fast offline clinical reference app for endodontists.', url};
+  if(navigator.share){
+    try{ await navigator.share(data); return; }catch(e){}
+  }
+  try{
+    await navigator.clipboard.writeText(url);
+    const btn=document.getElementById('shareBtn');
+    const old=btn.textContent; btn.textContent='Link copied ✓';
+    setTimeout(()=>btn.textContent=old, 1600);
+  }catch(e){ alert("Copy this page's URL to share it."); }
+};
+
+/* =========================================================
+   INIT + PWA
+   ========================================================= */
+renderShortcutBar();
+switchTab('dictionary');
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{/* offline registration unavailable in this preview sandbox */});
+  });
+}
+</script>
+</body>
+</html>
